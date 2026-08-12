@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { Notyf } from 'notyf';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -41,8 +42,10 @@ export default function RegisterPage() {
       }
       const auth = await authApi.register({ username, email, password, roles });
       login(auth);
+      const notyf = new Notyf({ duration: 5000, position: { x: 'center', y: 'center' } });
+      notyf.success('Account created. Check your email to verify it before your next login.');
       const isOnlyOwner = auth.roles.includes('OWNER') && !auth.roles.includes('SITTER');
-      router.push(isOnlyOwner ? '/' : '/dashboard');
+      router.push(isOnlyOwner ? '/home' : '/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
@@ -51,12 +54,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-orange-50 dark:bg-gray-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-800">
+        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Dos Colas</h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">Create your account</p>
+            <h1 className="text-3xl font-bold text-stone-900 dark:text-white">Dos Colas</h1>
+            <p className="text-stone-600 dark:text-stone-400 mt-2">Create your account</p>
           </div>
 
           {error && (
@@ -67,55 +70,55 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username</label>
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
                 placeholder="Your username"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
                 placeholder="your@email.com"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
                 placeholder="Min 6 characters"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Confirm Password</label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
                 placeholder="Repeat password"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Roles</label>
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Roles</label>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -128,9 +131,9 @@ export default function RegisterPage() {
                         setRoles(roles.filter(r => r !== 'OWNER'));
                       }
                     }}
-                    className="w-4 h-4 text-orange-500 focus:ring-orange-500 rounded dark:bg-gray-800 dark:border-gray-600"
+                    className="w-4 h-4 text-clay-500 focus:ring-clay-500 rounded dark:bg-stone-800 dark:border-stone-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">Pet Owner</span>
+                  <span className="text-stone-700 dark:text-stone-300">Pet Owner</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -143,9 +146,9 @@ export default function RegisterPage() {
                         setRoles(roles.filter(r => r !== 'SITTER'));
                       }
                     }}
-                    className="w-4 h-4 text-orange-500 focus:ring-orange-500 rounded dark:bg-gray-800 dark:border-gray-600"
+                    className="w-4 h-4 text-clay-500 focus:ring-clay-500 rounded dark:bg-stone-800 dark:border-stone-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">Pet Sitter</span>
+                  <span className="text-stone-700 dark:text-stone-300">Pet Sitter</span>
                 </label>
               </div>
             </div>
@@ -153,16 +156,16 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading && <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
               {loading ? 'Creating account...' : 'Sign up'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-gray-600 dark:text-gray-400">
+          <p className="mt-6 text-center text-stone-600 dark:text-stone-400">
             Already have an account?{' '}
-            <Link href="/login" className="text-orange-500 hover:text-orange-600 font-medium">Sign in</Link>
+            <Link href="/login" className="text-clay-500 hover:text-clay-600 font-medium">Sign in</Link>
           </p>
         </div>
       </div>

@@ -14,14 +14,14 @@ export default function PetTable({ pets, onEdit, onDelete, onLookingForSitter, l
   if (loading) {
     return (
       <div className="flex justify-center items-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-clay-500"></div>
       </div>
     );
   }
 
   if (pets.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+      <div className="text-center py-12 text-stone-500 dark:text-stone-400">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-12 w-12 mx-auto mb-4 opacity-50"
@@ -45,35 +45,35 @@ export default function PetTable({ pets, onEdit, onDelete, onLookingForSitter, l
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-gray-200 dark:border-gray-700">
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Name</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Species</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Breed</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Age</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Weight</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Sitter status</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Pet status</th>
-            <th className="text-right py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Actions</th>
+          <tr className="border-b border-stone-200 dark:border-stone-700">
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Name</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Species</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Breed</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Age</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Weight</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Sitter status</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Pet status</th>
+            <th className="text-right py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Actions</th>
           </tr>
         </thead>
         <tbody>
           {pets.map((pet) => (
             <tr
               key={pet.id}
-              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              className="border-b border-stone-100 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors"
             >
-              <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">{pet.name}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.type}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.breed}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.age} years</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.weight} kg</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.status}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{pet.petStatus}</td>
+              <td className="py-3 px-4 font-medium text-stone-900 dark:text-white">{pet.name}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.type}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.breed}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.age} years</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.weight} kg</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.status}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{pet.petStatus}</td>
               <td className="py-3 px-4">
                 <div className="flex justify-end gap-2">
                   <button
                     onClick={() => pet.id && onLookingForSitter(pet.id)}
-                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors dark:hover:bg-green-900/30"
+                    className="p-2 text-pine-600 hover:bg-pine-50 rounded-lg transition-colors dark:hover:bg-pine-900/30"
                     title="Looking for Sitter"
                   >
                     <svg
@@ -93,7 +93,7 @@ export default function PetTable({ pets, onEdit, onDelete, onLookingForSitter, l
                   </button>
                   <button
                     onClick={() => onEdit(pet)}
-                    className="p-2 text-orange-500 hover:bg-orange-50 rounded-lg transition-colors dark:hover:bg-orange-900/30"
+                    className="p-2 text-clay-500 hover:bg-clay-50 rounded-lg transition-colors dark:hover:bg-clay-900/30"
                     title="Edit"
                   >
                     <svg

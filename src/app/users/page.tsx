@@ -92,7 +92,7 @@ export default function UsersPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center">
         <div className="h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -103,15 +103,15 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <header className="mb-8">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-4 mb-1">
                 <Link 
-                  href="/" 
-                  className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                  href="/home" 
+                  className="text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200 transition-colors"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -128,11 +128,11 @@ export default function UsersPage() {
                     />
                   </svg>
                 </Link>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-3xl font-bold text-stone-900 dark:text-white">
                   Users
                 </h1>
               </div>
-              <p className="text-gray-600 dark:text-gray-400 ml-9">
+              <p className="text-stone-600 dark:text-stone-400 ml-9">
                 User Management
               </p>
             </div>
@@ -181,7 +181,7 @@ export default function UsersPage() {
           </div>
         )}
 
-        <main className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800">
+        <main className="bg-white dark:bg-stone-900 rounded-xl shadow-sm border border-stone-200 dark:border-stone-800">
           <UserTable
             users={users}
             onEdit={handleEdit}
@@ -217,7 +217,7 @@ export default function UsersPage() {
           title="Confirm Delete"
         >
           <div className="space-y-4">
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-stone-600 dark:text-stone-400">
               Are you sure you want to delete this user? This action cannot be undone.
             </p>
             <div className="flex justify-end gap-3">
@@ -226,7 +226,7 @@ export default function UsersPage() {
                   setIsDeleteModalOpen(false);
                   setDeletingId(null);
                 }}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                className="px-4 py-2 text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
               >
                 Cancel
               </button>

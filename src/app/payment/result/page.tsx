@@ -1,92 +1,98 @@
 'use client';
 
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import Link from 'next/link';
+import { paymentApi } from '@/lib/api';
+
+type Status = 'checking' | 'success' | 'cancelled' | 'processing' | 'failed';
 
 function PaymentResultContent() {
   const params = useSearchParams();
-  const router = useRouter();
+  const paymentId = params.get('paymentId');
+  const redirectStatus = params.get('status'); // 'success' | 'cancelled' — set by PaymentModal's own URLs
 
-  const status = params.get('status') ?? 'UNKNOWN';
-  const amount = params.get('amount');
-  const buyOrder = params.get('buyOrder');
-  const authCode = params.get('authCode');
-  const card = params.get('card');
+  const [status, setStatus] = useState<Status>(paymentId ? 'checking' : 'failed');
 
-  const isSuccess = status === 'COMPLETED';
-  const isCancelled = status === 'CANCELLED';
+  useEffect(() => {
+    if (!paymentId) return;
+    paymentApi.syncFintoc(Number(paymentId))
+      .then((payment) => {
+        if (payment.status === 'COMPLETED') setStatus('success');
+        else if (payment.status === 'FAILED') setStatus('failed');
+        else setStatus(redirectStatus === 'cancelled' ? 'cancelled' : 'processing');
+      })
+      .catch(() => setStatus('failed'));
+  }, [paymentId, redirectStatus]);
 
   return (
-    <div className="min-h-screen bg-orange-50 dark:bg-gray-950 flex items-center justify-center px-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-8 max-w-md w-full text-center space-y-6">
+    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800 text-center">
+          <h1 className="text-3xl font-bold text-stone-900 dark:text-white mb-6">Dos Colas</h1>
 
-        {isSuccess ? (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-              <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+          {status === 'checking' && (
+            <div className="flex flex-col items-center gap-3">
+              <div className="h-8 w-8 border-4 border-clay-500 border-t-transparent rounded-full animate-spin" />
+              <p className="text-stone-600 dark:text-stone-400">Confirming your payment...</p>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Payment successful</h1>
-            <p className="text-gray-500 dark:text-gray-400">Your payment was processed correctly.</p>
-          </div>
-        ) : isCancelled ? (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-16 h-16 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
-              <svg className="w-8 h-8 text-yellow-600 dark:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Payment cancelled</h1>
-            <p className="text-gray-500 dark:text-gray-400">You cancelled the payment. No charge was made.</p>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-              <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Payment failed</h1>
-            <p className="text-gray-500 dark:text-gray-400">The transaction was rejected. Please try again.</p>
-          </div>
-        )}
+          )}
 
-        {isSuccess && (amount || buyOrder || authCode || card) && (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-left space-y-2 text-sm">
-            {amount && (
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Amount</span>
-                <span className="font-medium text-gray-900 dark:text-white">${amount} CLP</span>
+          {status === 'success' && (
+            <div className="space-y-4">
+              <div className="mx-auto h-14 w-14 rounded-full bg-pine-100 dark:bg-pine-900/30 flex items-center justify-center">
+                <svg className="h-8 w-8 text-pine-600 dark:text-pine-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
               </div>
-            )}
-            {buyOrder && (
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Order</span>
-                <span className="font-mono text-gray-900 dark:text-white text-xs">{buyOrder}</span>
-              </div>
-            )}
-            {authCode && (
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Auth code</span>
-                <span className="font-medium text-gray-900 dark:text-white">{authCode}</span>
-              </div>
-            )}
-            {card && (
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Card</span>
-                <span className="font-medium text-gray-900 dark:text-white">**** {card}</span>
-              </div>
-            )}
-          </div>
-        )}
+              <p className="text-lg font-semibold text-stone-900 dark:text-white">Payment successful</p>
+              <p className="text-stone-600 dark:text-stone-400 text-sm">
+                Your payment was received. The sitter&apos;s share is routed to them automatically.
+              </p>
+            </div>
+          )}
 
-        <button
-          onClick={() => router.push('/')}
-          className="w-full px-4 py-2 text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors font-medium"
-        >
-          Back to home
-        </button>
+          {status === 'cancelled' && (
+            <div className="space-y-4">
+              <div className="mx-auto h-14 w-14 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                <svg className="h-8 w-8 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </div>
+              <p className="text-lg font-semibold text-stone-900 dark:text-white">Payment cancelled</p>
+              <p className="text-stone-600 dark:text-stone-400 text-sm">
+                No charge was made. You can try again from the home page whenever you&apos;re ready.
+              </p>
+            </div>
+          )}
+
+          {status === 'processing' && (
+            <div className="space-y-4">
+              <p className="text-lg font-semibold text-stone-900 dark:text-white">Still processing</p>
+              <p className="text-stone-600 dark:text-stone-400 text-sm">
+                Fintoc hasn&apos;t confirmed this payment yet. Check back in a minute — it&apos;ll update
+                automatically once confirmed.
+              </p>
+            </div>
+          )}
+
+          {status === 'failed' && (
+            <div className="space-y-4">
+              <p className="text-red-600 dark:text-red-400 font-medium">We couldn&apos;t confirm this payment.</p>
+              <p className="text-stone-600 dark:text-stone-400 text-sm">
+                If you were charged, contact support — otherwise, feel free to try again.
+              </p>
+            </div>
+          )}
+
+          <Link
+            href="/home"
+            className="mt-6 inline-block px-6 py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium"
+          >
+            Back to home
+          </Link>
+        </div>
       </div>
     </div>
   );

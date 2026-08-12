@@ -14,19 +14,21 @@ export interface RegisterRequest {
   roles: ('OWNER' | 'SITTER')[];
 }
 
+export type Role = 'OWNER' | 'SITTER' | 'ADMIN';
+
 export interface AuthResponse {
   token: string;
   id: number;
   username: string;
   email: string;
-  roles: ('OWNER' | 'SITTER')[];
+  roles: Role[];
 }
 
 export interface AuthUser {
   id: number;
   username: string;
   email: string;
-  roles: ('OWNER' | 'SITTER')[];
+  roles: Role[];
 }
 
 export const authApi = {
@@ -54,6 +56,50 @@ export const authApi = {
       throw new Error(error.message || 'Registration failed');
     }
     return response.json();
+  },
+
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Verification failed');
+    return body;
+  },
+
+  async resendVerification(email: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Could not resend verification email');
+    return body;
+  },
+
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Could not process request');
+    return body;
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, newPassword }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Could not reset password');
+    return body;
   },
 
   logout() {
@@ -169,7 +215,7 @@ export interface PetCareAssignment {
   ownerPhone: string;
   startDate: string;
   endDate: string;
-  status: 'ACTIVE' | 'UPCOMING' | 'COMPLETED';
+  status: 'WAITING_APPROVAL' | 'ACTIVE' | 'UPCOMING' | 'COMPLETED' | 'PAID';
   dailyRate: number;
   notes?: string;
 }
@@ -329,14 +375,11 @@ export const petApi = {
 export interface PetToCare {
   id: number;
   petId: number;
+  petName: string;
   ownerName: string;
-  initials: string;
-  name: string;
-  type: string;
-  breed: string;
-  age: string;
-  dateRange: string;
   location: string;
+  startDate: string;
+  endDate: string;
   notes: string;
   dailyRate: number;
   totalAmount: number;
@@ -371,9 +414,22 @@ export const petsToCareApi = {
     }
     if (!response.ok) return [];
     const data = await response.json();
-    return data.map((pet: PetToCare & { owner?: { address?: string } }) => ({
-      ...pet,
-      location: pet.owner?.address || pet.location || '',
+    // Wire shape here is the TakeCareDto/TakeCareResponse used across the app (petName, owner{...}),
+    // not a dedicated "pet to care" DTO — map it into the fields this card actually has to show.
+    return data.map((tc: {
+      id: number; petId: number; petName: string; startDate: string; endDate: string;
+      notes?: string; dailyRate: number; totalAmount: number; owner?: { username?: string; address?: string };
+    }) => ({
+      id: tc.id,
+      petId: tc.petId,
+      petName: tc.petName,
+      ownerName: tc.owner?.username ?? '',
+      location: tc.owner?.address ?? '',
+      startDate: tc.startDate,
+      endDate: tc.endDate,
+      notes: tc.notes ?? '',
+      dailyRate: tc.dailyRate,
+      totalAmount: tc.totalAmount,
     }));
   },
 
@@ -429,7 +485,10 @@ export interface TakeCare {
   endDate: string;
   dailyRate: number;
   totalAmount: number;
-  status: 'LOOKING_FOR_SITTER' | 'ON_SITTER' | 'COMPLETED';
+  // Backend maps ON_SITTER to 'ACTIVE' on the wire; other statuses pass through.
+  // WAITING_APPROVAL = sitter applied, owner hasn't approved (paid) yet — the sitting hasn't
+  // started. Paying flips it to ON_SITTER/'ACTIVE'.
+  status: 'LOOKING_FOR_SITTER' | 'WAITING_APPROVAL' | 'ACTIVE' | 'ON_SITTER' | 'COMPLETED' | 'PAID' | 'CANCELLED';
   notes?: string;
   createdAt: string;
   owner?: { id: number; username: string; email: string };
@@ -445,24 +504,41 @@ export const takeCareApi = {
     if (!response.ok) throw new Error('Failed to fetch take cares');
     return response.json();
   },
+
+  async complete(id: number): Promise<TakeCare> {
+    const token = authApi.getToken();
+    const response = await fetch(`${API_BASE_URL}/take-care/${id}/complete`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || 'Failed to complete assignment');
+    }
+    return response.json();
+  },
 };
 
 export interface Payment {
   id: number;
   externalReference: string;
-  transbankToken?: string;
-  transbankUrl?: string;
-  buyOrder?: string;
   authorizationCode?: string;
   cardLastFourDigits?: string;
   petId: number;
   petName: string;
+  takeCareId?: number;
   userId: number;
   userName: string;
   amount: number;
+  platformFeeAmount: number;
+  totalAmount: number;
   currency: string;
   status: 'PENDING' | 'COMPLETED' | 'FAILED';
   description?: string;
+  fintocCheckoutSessionId?: string;
+  /** Only set right after `create()` — redirect the browser here to open Fintoc's hosted checkout. */
+  fintocRedirectUrl?: string;
   createdAt: string;
   paidAt?: string;
 }
@@ -470,6 +546,7 @@ export interface Payment {
 export interface CreatePaymentRequest {
   userId: number;
   petId: number;
+  takeCareId?: number;
   amount: number;
   currency?: string;
   description?: string;
@@ -484,7 +561,10 @@ export const paymentApi = {
       body: JSON.stringify(data),
     });
     if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to create payment');
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || 'Failed to create payment');
+    }
     return response.json();
   },
 
@@ -497,4 +577,246 @@ export const paymentApi = {
     if (!response.ok) throw new Error('Failed to fetch payments');
     return response.json();
   },
+
+  /** Eager check after a Fintoc redirect — webhooks can lag the browser coming back a few seconds. */
+  async syncFintoc(paymentId: number): Promise<Payment> {
+    const token = authApi.getToken();
+    const response = await fetch(`${API_BASE_URL}/payments/${paymentId}/fintoc-sync`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (!response.ok) throw new Error('Failed to sync payment');
+    return response.json();
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Sitter payouts (Fintoc Transfers) + bank account on file
+// ---------------------------------------------------------------------------
+
+export interface SitterBankAccount {
+  id: number;
+  bankCode: string;
+  bankName?: string;
+  accountType: string;
+  accountNumberMasked: string;
+  rut: string;
+  holderName: string;
+  updatedAt?: string;
+}
+
+export interface SaveBankAccountRequest {
+  bankCode: string;
+  bankName?: string;
+  accountType: string;
+  accountNumber: string;
+  rut: string;
+  holderName: string;
+}
+
+export interface Payout {
+  id: number;
+  paymentId: number;
+  takeCareId?: number;
+  petName?: string;
+  sitterId: number;
+  amount: number;
+  currency: string;
+  status: 'PENDING_BANK_ACCOUNT' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+  attempts: number;
+  lastErrorMessage?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export const bankAccountApi = {
+  async get(): Promise<SitterBankAccount | null> {
+    const token = authApi.getToken();
+    const response = await fetch(`${API_BASE_URL}/sitters/me/bank-account`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error('Failed to fetch bank account');
+    return response.json();
+  },
+
+  async save(data: SaveBankAccountRequest): Promise<SitterBankAccount> {
+    const token = authApi.getToken();
+    const response = await fetch(`${API_BASE_URL}/sitters/me/bank-account`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify(data),
+    });
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || 'Failed to save bank account');
+    }
+    return response.json();
+  },
+};
+
+export const payoutApi = {
+  async getMine(): Promise<Payout[]> {
+    const token = authApi.getToken();
+    const response = await fetch(`${API_BASE_URL}/payouts/me`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (!response.ok) throw new Error('Failed to fetch payouts');
+    return response.json();
+  },
+};
+
+
+// ---------------------------------------------------------------------------
+// Admin dashboard
+// ---------------------------------------------------------------------------
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  address?: string;
+  roles: Role[];
+  enabled: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AdminUpdateUserRequest {
+  username?: string;
+  email?: string;
+  password?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  address?: string;
+}
+
+export interface AdminCreateUserRequest extends AdminUpdateUserRequest {
+  username: string;
+  email: string;
+  password: string;
+  role?: Role;
+}
+
+
+// On 401 the admin session is stale — restart the admin flow, not the user one
+async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = authApi.getToken();
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+      ...init.headers,
+    },
+  });
+  if (response.status === 401) {
+    window.location.href = '/admin/login';
+    throw new Error('Unauthorized');
+  }
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    const fieldErrors = error.errors ? Object.values(error.errors).join(', ') : null;
+    throw new Error(fieldErrors || error.message || `Request failed (${response.status})`);
+  }
+  return response;
+}
+
+export const adminApi = {
+  // Users
+  listUsers: (): Promise<AdminUser[]> =>
+    adminFetch('/users').then(r => r.json()),
+  createUser: (data: AdminCreateUserRequest): Promise<AdminUser> =>
+    adminFetch('/users', { method: 'POST', body: JSON.stringify(data) }).then(r => r.json()),
+  updateUser: (id: number, data: AdminUpdateUserRequest): Promise<AdminUser> =>
+    adminFetch(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }).then(r => r.json()),
+  deleteUser: (id: number): Promise<void> =>
+    adminFetch(`/users/${id}`, { method: 'DELETE' }).then(() => undefined),
+
+  // Pets
+  listPets: (): Promise<Pet[]> =>
+    adminFetch('/pets').then(r => r.json()),
+  updatePetStatus: (id: number, status: string): Promise<Pet> =>
+    adminFetch(`/pets/${id}/status?status=${status}`, { method: 'PATCH' }).then(r => r.json()),
+  deletePet: (id: number): Promise<void> =>
+    adminFetch(`/pets/${id}`, { method: 'DELETE' }).then(() => undefined),
+
+  // Sitting assignments
+  listTakeCares: (): Promise<TakeCare[]> =>
+    adminFetch('/admin/take-cares').then(r => r.json()),
+  updateTakeCareStatus: (id: number, status: string): Promise<TakeCare> =>
+    adminFetch(`/take-care/${id}/status?status=${status}`, { method: 'PATCH' }).then(r => r.json()),
+  deleteTakeCare: (id: number): Promise<void> =>
+    adminFetch(`/admin/take-cares/${id}`, { method: 'DELETE' }).then(() => undefined),
+
+  // Payments
+  listPayments: (): Promise<Payment[]> =>
+    adminFetch('/admin/payments').then(r => r.json()),
+  updatePaymentStatus: (id: number, status: string): Promise<Payment> =>
+    adminFetch(`/payments/${id}/status?status=${status}`, { method: 'PATCH' }).then(r => r.json()),
+
+  // Sitter bank accounts
+  listBankAccounts: (): Promise<AdminBankAccount[]> =>
+    adminFetch('/admin/bank-accounts').then(r => r.json()),
+  deleteBankAccount: (id: number): Promise<void> =>
+    adminFetch(`/admin/bank-accounts/${id}`, { method: 'DELETE' }).then(() => undefined),
+
+  // Payouts
+  listPayouts: (): Promise<Payout[]> =>
+    adminFetch('/admin/payouts').then(r => r.json()),
+  retryPayout: (id: number): Promise<Payout> =>
+    adminFetch(`/payouts/${id}/retry`, { method: 'POST' }).then(r => r.json()),
+};
+
+export interface AdminBankAccount extends SitterBankAccount {
+  userId: number;
+  username: string;
+}
+
+// ---------------------------------------------------------------------------
+// Admin: outgoing SMTP settings (e.g. Maileroo)
+// ---------------------------------------------------------------------------
+
+export interface SmtpSettings {
+  configured: boolean;
+  provider?: string;
+  host?: string;
+  port?: number;
+  username?: string;
+  passwordSet?: boolean;
+  startTls: boolean;
+  fromAddress?: string;
+  fromName?: string;
+  enabled: boolean;
+  updatedAt?: string;
+}
+
+export interface SaveSmtpSettingsRequest {
+  provider?: string;
+  host: string;
+  port: number;
+  username?: string;
+  /** Leave blank to keep the currently saved password. */
+  password?: string;
+  startTls: boolean;
+  fromAddress: string;
+  fromName?: string;
+  enabled: boolean;
+}
+
+export const smtpSettingsApi = {
+  get: (): Promise<SmtpSettings> =>
+    adminFetch('/admin/settings/smtp').then(r => r.json()),
+  save: (data: SaveSmtpSettingsRequest): Promise<SmtpSettings> =>
+    adminFetch('/admin/settings/smtp', { method: 'PUT', body: JSON.stringify(data) }).then(r => r.json()),
+  sendTest: (to: string): Promise<{ message: string }> =>
+    adminFetch('/admin/settings/smtp/test', { method: 'POST', body: JSON.stringify({ to }) }).then(r => r.json()),
 };

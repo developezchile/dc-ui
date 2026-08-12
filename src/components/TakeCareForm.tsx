@@ -33,13 +33,13 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+        <p className="text-sm text-stone-600 dark:text-stone-400 mb-4">
           Looking for a sitter for <span className="font-semibold">{petName}</span>
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
           Start Date
         </label>
         <input
@@ -47,12 +47,12 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
           required
           value={formData.startDate}
           onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-clay-500 dark:bg-stone-800 dark:border-stone-600 dark:text-white"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
           End Date
         </label>
         <input
@@ -60,12 +60,12 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
           required
           value={formData.endDate}
           onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-clay-500 dark:bg-stone-800 dark:border-stone-600 dark:text-white"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
           Daily Rate ($)
         </label>
         <input
@@ -75,20 +75,20 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
           step="0.01"
           value={formData.dailyRate}
           onChange={(e) => setFormData({ ...formData, dailyRate: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-clay-500 dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           placeholder="25.00"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
           Notes (optional)
         </label>
         <textarea
           value={formData.notes}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-clay-500 dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           placeholder="Special instructions or requirements..."
         />
       </div>
@@ -97,13 +97,13 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+          className="px-4 py-2 text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="px-4 py-2 text-white bg-green-500 rounded-lg hover:bg-green-600 transition-colors"
+          className="px-4 py-2 text-white bg-pine-500 rounded-lg hover:bg-pine-600 transition-colors"
         >
           Find Sitter
         </button>

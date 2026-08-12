@@ -20,7 +20,7 @@ export default function UserTable({ users, onEdit, onDelete, loading }: UserTabl
 
   if (users.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+      <div className="text-center py-12 text-stone-500 dark:text-stone-400">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-12 w-12 mx-auto mb-4 opacity-50"
@@ -44,24 +44,24 @@ export default function UserTable({ users, onEdit, onDelete, loading }: UserTabl
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-gray-200 dark:border-gray-700">
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Name</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Email</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Phone</th>
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Address</th>
-            <th className="text-right py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Actions</th>
+          <tr className="border-b border-stone-200 dark:border-stone-700">
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Name</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Email</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Phone</th>
+            <th className="text-left py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Address</th>
+            <th className="text-right py-3 px-4 font-medium text-stone-600 dark:text-stone-400">Actions</th>
           </tr>
         </thead>
         <tbody>
           {users.map((user) => (
             <tr
               key={user.id}
-              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              className="border-b border-stone-100 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors"
             >
-              <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">{user.name}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{user.email}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{user.phone}</td>
-              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{user.address}</td>
+              <td className="py-3 px-4 font-medium text-stone-900 dark:text-white">{user.name}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{user.email}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{user.phone}</td>
+              <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{user.address}</td>
               <td className="py-3 px-4">
                 <div className="flex justify-end gap-2">
                   <button
