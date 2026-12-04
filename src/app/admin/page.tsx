@@ -30,9 +30,11 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminPayouts from '@/components/admin/AdminPayouts';
 import AdminRefunds from '@/components/admin/AdminRefunds';
+import AdminReviews from '@/components/admin/AdminReviews';
+import AdminSitterVerifications from '@/components/admin/AdminSitterVerifications';
 import { cn } from '@/lib/utils';
 
-type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'refunds' | 'settings';
+type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'refunds' | 'sitters' | 'reviews' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'users', label: 'Users' },
@@ -42,6 +44,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'bank-accounts', label: 'Bank Accounts' },
   { id: 'payouts', label: 'Payouts' },
   { id: 'refunds', label: 'Reembolsos' },
+  { id: 'sitters', label: 'Cuidadores' },
+  { id: 'reviews', label: 'Reseñas' },
   { id: 'settings', label: 'Email Settings' },
 ];
 
@@ -520,6 +524,10 @@ export default function AdminDashboardPage() {
           {tab === 'payouts' && <AdminPayouts />}
 
           {tab === 'refunds' && <AdminRefunds />}
+
+          {tab === 'sitters' && <AdminSitterVerifications />}
+
+          {tab === 'reviews' && <AdminReviews />}
 
           {tab === 'settings' && (
             <div className="max-w-2xl space-y-8 p-6">

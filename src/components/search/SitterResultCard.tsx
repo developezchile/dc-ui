@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { MapPinIcon, PawPrintIcon, ShieldCheckIcon, StarIcon } from 'lucide-react';
-import { PRICE_UNIT_LABEL, SERVICE_INFO, formatCLP, type SearchItem } from '@/lib/sitters';
+import { AwardIcon, BadgeCheckIcon, MapPinIcon, PawPrintIcon, ShieldCheckIcon, StarIcon } from 'lucide-react';
+import { PRICE_UNIT_LABEL, SERVICE_INFO, formatCLP, ratingText, type SearchItem } from '@/lib/sitters';
 import { cn } from '@/lib/utils';
 
 /** One sitter in the results. Its price is for the service the search picked (or their cheapest). */
@@ -46,8 +46,11 @@ export default function SitterResultCard({
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="truncate font-display text-lg font-semibold text-ink group-hover:text-primary">
-            {sitter.displayName}
+          <h3 className="flex min-w-0 items-center gap-1.5 font-display text-lg font-semibold text-ink group-hover:text-primary">
+            <span className="truncate">{sitter.displayName}</span>
+            {sitter.badges?.includes('VERIFIED') && (
+              <BadgeCheckIcon className="size-4 shrink-0 text-sage-700" aria-label="Verificado" />
+            )}
           </h3>
           <div className="shrink-0 text-right">
             <p className="font-semibold text-ink">{formatCLP(sitter.ownerPrice)}</p>
@@ -66,10 +69,16 @@ export default function SitterResultCard({
           {sitter.reviewCount > 0 && sitter.ratingAvg != null ? (
             <span className="flex items-center gap-1 text-ink">
               <StarIcon className="size-3.5 fill-amber-400 text-amber-400" />
-              {Number(sitter.ratingAvg).toFixed(1)} ({sitter.reviewCount})
+              {ratingText(sitter.ratingAvg)} ({sitter.reviewCount})
             </span>
           ) : (
             <span>Nuevo</span>
+          )}
+          {sitter.badges?.includes('TOP_RATED') && (
+            <span className="flex items-center gap-1 font-medium text-amber-800">
+              <AwardIcon className="size-3.5" />
+              Top evaluado
+            </span>
           )}
           {sitter.flexibleCancellation && (
             <span className="flex items-center gap-1">

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -16,13 +16,22 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
 export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
+  const asSitter = useSearchParams().get('rol') === 'cuidador';
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [roles, setRoles] = useState<('OWNER' | 'SITTER')[]>([]);
+  const [roles, setRoles] = useState<('OWNER' | 'SITTER')[]>(asSitter ? ['SITTER'] : []);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -53,7 +62,7 @@ export default function RegisterPage() {
       const notyf = new Notyf({ duration: 5000, position: { x: 'center', y: 'center' } });
       notyf.success('Account created. Check your email to verify it before your next login.');
       const isOnlyOwner = auth.roles.includes('OWNER') && !auth.roles.includes('SITTER');
-      router.push(isOnlyOwner ? '/home' : '/dashboard');
+      router.push(isOnlyOwner ? '/home' : auth.roles.includes('SITTER') && asSitter ? '/cuidador/perfil' : '/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {

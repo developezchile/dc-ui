@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   CheckIcon,
+  CheckCheckIcon,
   ChevronLeftIcon,
   CreditCardIcon,
   XIcon,
@@ -13,6 +14,7 @@ import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import PageSkeleton from "@/components/PageSkeleton";
 import Spinner from "@/components/Spinner";
+import BookingReview from "@/components/review/BookingReview";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -213,7 +215,7 @@ export default function BookingPage() {
                   Motivo: {b.cancelReason}
                 </p>
               )}
-              {(b.canAccept || b.canDecline || b.canPay || b.canCancel) && (
+              {(b.canAccept || b.canDecline || b.canPay || b.canCancel || b.canComplete) && (
                 <div className="flex flex-wrap gap-2">
                   {b.canAccept && (
                     <Button
@@ -240,6 +242,15 @@ export default function BookingPage() {
                       Pagar {b.ownerTotal != null && formatCLP(b.ownerTotal)}
                     </Button>
                   )}
+                  {b.canComplete && (
+                    <Button
+                      onClick={() => act(() => bookingApi.complete(b.id))}
+                      disabled={busy}
+                    >
+                      {busy ? <Spinner /> : <CheckCheckIcon />}
+                      Marcar como terminado
+                    </Button>
+                  )}
                   {b.canCancel && !b.canDecline && (
                     <Button
                       variant="ghost"
@@ -254,6 +265,11 @@ export default function BookingPage() {
               )}
             </CardContent>
           </Card>
+
+          <BookingReview
+            booking={b}
+            onChange={async () => setBooking(await bookingApi.get(id))}
+          />
 
           {b.notes && (
             <Card>

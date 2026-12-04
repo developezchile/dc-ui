@@ -9,6 +9,7 @@ import PhotosManager from '@/components/sitter/PhotosManager';
 import ProfileForm from '@/components/sitter/ProfileForm';
 import PublishCard from '@/components/sitter/PublishCard';
 import ServiceEditor from '@/components/sitter/ServiceEditor';
+import VerificationCard from '@/components/sitter/VerificationCard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/context/AuthContext';
@@ -48,6 +49,7 @@ export default function SitterProfilePage() {
         </Alert>
       ) : (
         <div className="space-y-6">
+          <VerificationCard profile={profile} onChange={setProfile} />
           <PublishCard profile={profile} onChange={setProfile} />
           <PhotosManager profile={profile} onChange={setProfile} />
           <Card>

@@ -20,6 +20,7 @@ export default function PublishCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = profile.missingToPublish;
+  const approved = !profile.verification.required || profile.verification.status === 'APPROVED';
 
   const toggle = async () => {
     setBusy(true);
@@ -42,9 +43,11 @@ export default function PublishCard({
             <p className="mt-1 font-display text-xl font-medium text-ink">
               {profile.published
                 ? 'Los dueños ya pueden ver tu perfil.'
-                : missing.length === 0
-                  ? 'Tu perfil está listo para publicarse.'
-                  : 'Completa tu perfil para publicarlo.'}
+                : missing.length > 0
+                  ? 'Completa tu perfil para publicarlo.'
+                  : !approved
+                    ? 'Tu perfil se publica cuando te aprobemos.'
+                    : 'Tu perfil está listo para publicarse.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -57,7 +60,7 @@ export default function PublishCard({
             <Button
               type="button"
               variant={profile.published ? 'outline' : 'default'}
-              disabled={busy || (!profile.published && missing.length > 0)}
+              disabled={busy || (!profile.published && (missing.length > 0 || !approved))}
               onClick={toggle}
             >
               {busy ? <Spinner /> : profile.published ? <EyeOffIcon /> : <EyeIcon />}

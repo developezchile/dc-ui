@@ -1,4 +1,4 @@
-import { call, type CancellationPolicy, type PriceUnit, type ServiceType } from '@/lib/sitters';
+import { call, type CancellationPolicy, type PriceUnit, type Review, type ServiceType } from '@/lib/sitters';
 
 /** Direct bookings (entrega 3). Amounts are whole CLP; times are Chile's wall-clock time (no zone). */
 
@@ -59,6 +59,11 @@ export interface Booking {
   canDecline: boolean;
   canPay: boolean;
   canCancel: boolean;
+  /** The sitter closes the care once it started. */
+  canComplete: boolean;
+  /** Only finished bookings carry a review; the owner can write one for 30 days. */
+  review: Review | null;
+  canReview: boolean;
   refunds?: Refund[];
 }
 
@@ -170,6 +175,7 @@ export const bookingApi = {
   cancellation: (id: number) => call<CancellationPreview>(`/bookings/${id}/cancellation`),
   cancel: (id: number, reason: string) =>
     call<Booking>(`/bookings/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  complete: (id: number) => call<Booking>(`/bookings/${id}/complete`, { method: 'POST' }),
 };
 
 export const refundAdminApi = {

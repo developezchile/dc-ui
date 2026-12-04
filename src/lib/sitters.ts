@@ -9,7 +9,7 @@ export type PriceUnit = 'NIGHT' | 'DAY' | 'HOUR' | 'WALK';
 export type Species = 'DOG' | 'CAT' | 'OTHER';
 export type PetSize = 'SMALL' | 'MEDIUM' | 'LARGE' | 'XLARGE';
 export type CancellationPolicy = 'FLEXIBLE' | 'STANDARD' | 'STRICT';
-export type Badge = 'COMPLETE_PROFILE' | 'FLEXIBLE_CANCELLATION';
+export type Badge = 'VERIFIED' | 'TOP_RATED' | 'COMPLETE_PROFILE' | 'FLEXIBLE_CANCELLATION';
 
 export interface SitterPhoto {
   id: number;
@@ -61,6 +61,101 @@ export interface MySitterProfile extends ProfileTexts {
   services: MySitterService[];
   missingToPublish: string[];
   platformFeePercentage: number;
+  verification: Verification;
+}
+
+export type VerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+/** The sitter's approval: what they told us about their experience, and the admin's decision. */
+export interface Verification {
+  required: boolean;
+  /** null = never sent. */
+  status: VerificationStatus | null;
+  experience: string | null;
+  petsCared: string | null;
+  emergencyPlan: string | null;
+  referenceContact: string | null;
+  submittedAt: string | null;
+  decisionNote: string | null;
+}
+
+export interface VerificationAnswers {
+  experience: string;
+  petsCared: string;
+  emergencyPlan: string;
+  referenceContact: string;
+}
+
+export interface Review {
+  id: number;
+  rating: number;
+  comment: string | null;
+  ownerName: string | null;
+  petName: string | null;
+  sitterReply: string | null;
+  createdAt: string | null;
+  // participants and admins only
+  bookingId?: number;
+  sitterId?: number;
+  hidden?: boolean;
+  hiddenReason?: string | null;
+}
+
+export const reviewApi = {
+  forSitter: (sitterId: number | string) => call<Review[]>(`/public/sitters/${sitterId}/reviews`, {}, false),
+  create: (bookingId: number, rating: number, comment: string) =>
+    call<Review>(`/bookings/${bookingId}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) }),
+  reply: (reviewId: number, reply: string) =>
+    call<Review>(`/reviews/${reviewId}/reply`, { method: 'POST', body: JSON.stringify({ reply }) }),
+  adminList: () => call<Review[]>('/admin/reviews'),
+  hide: (reviewId: number, reason: string) =>
+    call<Review>(`/admin/reviews/${reviewId}/hide`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  show: (reviewId: number) => call<Review>(`/admin/reviews/${reviewId}/show`, { method: 'POST' }),
+};
+
+export interface VerificationRequest {
+  userId: number;
+  status: VerificationStatus;
+  experience: string | null;
+  petsCared: string | null;
+  emergencyPlan: string | null;
+  referenceContact: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  decisionNote: string | null;
+  name: string;
+  email: string;
+  memberSince: string | null;
+  displayName: string | null;
+  headline: string | null;
+  bio: string | null;
+  commune: string | null;
+  region: string | null;
+  yearsExperience: number | null;
+  species: Species[];
+  published: boolean;
+}
+
+export const verificationApi = {
+  submit: (answers: VerificationAnswers) =>
+    call<MySitterProfile>('/sitters/me/verification', { method: 'POST', body: JSON.stringify(answers) }),
+  list: (status?: VerificationStatus) =>
+    call<VerificationRequest[]>(`/admin/sitter-verifications${status ? `?status=${status}` : ''}`),
+  approve: (userId: number, note: string) =>
+    call<VerificationRequest>(`/admin/sitter-verifications/${userId}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    }),
+  reject: (userId: number, reason: string) =>
+    call<VerificationRequest>(`/admin/sitter-verifications/${userId}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+};
+
+/** "4,8" with Chilean decimals. */
+export function ratingText(avg: number | null): string {
+  return avg == null ? '' : Number(avg).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 export interface PublicSitterProfile extends ProfileTexts {
@@ -137,6 +232,8 @@ export const POLICY_INFO: Record<CancellationPolicy, { label: string; summary: s
 };
 
 export const BADGE_LABEL: Record<Badge, string> = {
+  VERIFIED: 'Verificado',
+  TOP_RATED: 'Top evaluado',
   COMPLETE_PROFILE: 'Perfil completo',
   FLEXIBLE_CANCELLATION: 'Cancelación flexible',
 };
@@ -288,6 +385,7 @@ export interface SearchItem {
   priceUnit: PriceUnit;
   ownerPrice: number;
   flexibleCancellation: boolean;
+  badges: Badge[];
 }
 
 export interface SearchResult {

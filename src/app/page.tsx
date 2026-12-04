@@ -96,6 +96,9 @@ export default function LandingPage() {
         <ButtonLink variant="ghost" size="sm" href="/cuidadores" className="hidden sm:inline-flex">
           Buscar cuidadores
         </ButtonLink>
+        <ButtonLink variant="ghost" size="sm" href="/cuidar" className="hidden sm:inline-flex">
+          Sé cuidador
+        </ButtonLink>
         <ButtonLink variant="ghost" size="sm" href="/login">
           Iniciar sesión
         </ButtonLink>
@@ -218,11 +221,14 @@ export default function LandingPage() {
                 </div>
                 <Steps
                   items={[
-                    'Explora mascotas que buscan un cuidador.',
-                    'Acepta asignaciones y organiza tu agenda.',
-                    'Marca los cuidados como completados y recibe tu pago.',
+                    'Crea tu perfil y cuéntanos tu experiencia: te aprobamos sin certificados.',
+                    'Pon tus precios y tus días, y acepta las reservas que te acomoden.',
+                    'Te pagamos cuando termina cada cuidado.',
                   ]}
                 />
+                <ButtonLink href="/cuidar" variant="outline" className="mt-6">
+                  Quiero ser cuidador
+                </ButtonLink>
               </FeatureCard>
             </Reveal>
           </div>

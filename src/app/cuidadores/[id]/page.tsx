@@ -19,6 +19,7 @@ import AvailabilityCalendar from '@/components/sitter/AvailabilityCalendar';
 import BookingRequestCard from '@/components/booking/BookingRequestCard';
 import PublicFooter from '@/components/PublicFooter';
 import PublicHeader from '@/components/PublicHeader';
+import ReviewItem from '@/components/review/ReviewItem';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import ButtonLink from '@/components/ui/button-link';
@@ -32,9 +33,12 @@ import {
   SERVICE_INFO,
   SPECIES_LABEL,
   formatCLP,
+  ratingText,
+  reviewApi,
   sitterProfileApi,
   weekdaysText,
   type PublicSitterProfile,
+  type Review,
 } from '@/lib/sitters';
 import { SITE_NAME } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -94,12 +98,17 @@ export default function SitterPublicPage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<PublicSitterProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   useEffect(() => {
     sitterProfileApi
       .getPublic(id)
       .then(setProfile)
       .catch(() => setError('Este cuidador no existe o su perfil no está publicado.'));
+    reviewApi
+      .forSitter(id)
+      .then(setReviews)
+      .catch(() => setReviews([]));
   }, [id]);
 
   const header = (
@@ -161,20 +170,28 @@ export default function SitterPublicPage() {
                   <span className="flex items-center gap-1.5">
                     <StarIcon className="size-4 fill-current text-amber-800" aria-hidden="true" />
                     {profile.reviewCount > 0 && profile.ratingAvg != null
-                      ? `${Number(profile.ratingAvg).toFixed(1)} (${profile.reviewCount} reseñas)`
+                      ? `${ratingText(profile.ratingAvg)} (${profile.reviewCount} ${profile.reviewCount === 1 ? 'reseña' : 'reseñas'})`
                       : 'Nuevo en ' + SITE_NAME}
                   </span>
                 </div>
                 {profile.headline && <p className="text-lg text-ink-soft italic">“{profile.headline}”</p>}
                 <div className="flex flex-wrap gap-1.5">
                   {profile.badges.map((badge) => (
-                    <Badge key={badge} variant="secondary" className="gap-1">
-                      <BadgeCheckIcon className="size-3.5" aria-hidden="true" />
+                    <Badge key={badge} variant={badge === 'VERIFIED' ? 'success' : 'secondary'} className="gap-1">
+                      {badge === 'VERIFIED' ? (
+                        <ShieldCheckIcon className="size-3.5" aria-hidden="true" />
+                      ) : badge === 'TOP_RATED' ? (
+                        <StarIcon className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <BadgeCheckIcon className="size-3.5" aria-hidden="true" />
+                      )}
                       {BADGE_LABEL[badge]}
                     </Badge>
                   ))}
                   {profile.yearsExperience != null && profile.yearsExperience > 0 && (
-                    <Badge variant="secondary">{profile.yearsExperience} años de experiencia</Badge>
+                    <Badge variant="secondary">
+                      {profile.yearsExperience} {profile.yearsExperience === 1 ? 'año' : 'años'} de experiencia
+                    </Badge>
                   )}
                   {profile.species.map((s) => (
                     <Badge key={s} variant="outline">
@@ -210,6 +227,26 @@ export default function SitterPublicPage() {
                   </div>
                 </Section>
               )}
+              <Section
+                title={
+                  profile.reviewCount > 0 && profile.ratingAvg != null
+                    ? `Reseñas · ${ratingText(profile.ratingAvg)} ★ (${profile.reviewCount})`
+                    : 'Reseñas'
+                }
+              >
+                {reviews.length === 0 ? (
+                  <p className="text-sm text-gray-600">
+                    Aún no tiene reseñas. Solo pueden calificar los dueños que reservaron con {profile.displayName} en{' '}
+                    {SITE_NAME}.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {reviews.map((review) => (
+                      <ReviewItem key={review.id} review={review} sitterName={profile.displayName} />
+                    ))}
+                  </div>
+                )}
+              </Section>
             </div>
 
             <aside className="space-y-4">
