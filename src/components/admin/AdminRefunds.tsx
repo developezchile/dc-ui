@@ -13,7 +13,7 @@ import { formatCLP } from '@/lib/sitters';
 const NEEDS_ADMIN = new Set<Refund['status']>(['FAILED', 'NEEDS_MANUAL']);
 
 /**
- * The refunds queue: the ones Fintoc refused or that can't go through its API come first. Retry
+ * The refunds queue: the ones Mercado Pago refused or that can't go through its API come first. Retry
  * sends it again; "Devuelto a mano" closes one the admin refunded by bank transfer.
  */
 export default function AdminRefunds() {

@@ -8,6 +8,7 @@ import ActivePetCareCard from '@/components/ActivePetCareCard';
 import FindPetsModal from '@/components/FindPetsModal';
 import BankAccountForm from '@/components/BankAccountForm';
 import PayoutList from '@/components/PayoutList';
+import PayoutMethodCard from '@/components/sitter/PayoutMethodCard';
 import { PawPrint } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import PageSkeleton from '@/components/PageSkeleton';
@@ -174,10 +175,12 @@ export default function DashboardPage() {
           )}
         </div>
 
+        <PayoutMethodCard refreshKey={bankAccount ? `${bankAccount.id}-${bankAccount.accountNumberMasked}` : 'none'} />
+
         {bankAccount && !editingBankAccount ? (
           <Card className="mb-6 px-4 py-3 text-sm">
             <p>
-              <span className="text-muted-foreground">Payouts go to </span>
+              <span className="text-muted-foreground">Bank account: </span>
               <span className="font-semibold text-ink">
                 {bankAccount.bankName ?? bankAccount.bankCode} — {bankAccount.accountNumberMasked}
               </span>

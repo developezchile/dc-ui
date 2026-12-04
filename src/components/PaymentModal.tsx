@@ -15,9 +15,8 @@ interface PaymentModalProps {
   onClose: () => void;
 }
 
-/** Creates a Fintoc Checkout Session and sends the browser to Fintoc's hosted payment page —
- *  a full redirect, not an embedded widget (Fintoc's current recommended integration). Fintoc
- *  redirects back to /payment/result once the owner finishes (or cancels). */
+/** Creates the payment and sends the browser to Mercado Pago's checkout (Checkout Pro), which
+ *  brings the owner back to /payment/result when they finish. */
 export default function PaymentModal({ takeCare, userId, onClose }: PaymentModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +36,10 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
         currency: 'CLP',
         description: `Pet care for ${takeCare.petName} (${takeCare.startDate} → ${takeCare.endDate})`,
       });
-      if (!payment.fintocRedirectUrl) {
-        throw new Error('Fintoc did not return a checkout link');
+      if (!payment.redirectUrl) {
+        throw new Error('No se pudo abrir el pago');
       }
-      window.location.href = payment.fintocRedirectUrl;
+      window.location.href = payment.redirectUrl;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start payment');
       setLoading(false);
@@ -73,7 +72,7 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
       </div>
 
       <p className="text-sm text-muted-foreground">
-        You&apos;ll be redirected to Fintoc to complete this payment via bank transfer.
+        You&apos;ll be redirected to Mercado Pago to pay with a card or your Mercado Pago balance.
       </p>
 
       {error && (
@@ -88,7 +87,7 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
         </Button>
         <Button onClick={handlePay} disabled={loading}>
           {loading && <Spinner />}
-          {loading ? 'Redirecting…' : 'Pay with Fintoc'}
+          {loading ? 'Redirecting…' : 'Pay with Mercado Pago'}
         </Button>
       </div>
     </div>

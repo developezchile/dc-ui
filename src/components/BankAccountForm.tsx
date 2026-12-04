@@ -9,8 +9,8 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-// Fintoc's institution_id values for Chile's main banks — sent verbatim as the Transfer
-// counterparty's institution_id, so these codes must match Fintoc's vocabulary exactly.
+// Bank codes for Chile's main banks (Fintoc's institution_id vocabulary, kept in case Fintoc
+// payouts are switched back on). The admin pays by hand from the bank name shown.
 const CHILEAN_BANKS = [
   { code: 'cl_banco_de_chile', name: 'Banco de Chile' },
   { code: 'cl_banco_estado', name: 'BancoEstado' },
@@ -67,7 +67,7 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
             {existing ? 'Update payout bank account' : 'Add a payout bank account'}
           </h3>
           <p className="text-sm text-muted-foreground">
-            Your share of each completed payment is sent here automatically via Fintoc.
+            If you choose bank transfer, we send your share of each finished care here.
           </p>
         </div>
 

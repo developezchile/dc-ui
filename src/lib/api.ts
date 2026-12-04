@@ -537,8 +537,9 @@ export interface Payment {
   status: 'PENDING' | 'COMPLETED' | 'FAILED';
   description?: string;
   fintocCheckoutSessionId?: string;
-  /** Only set right after `create()` — redirect the browser here to open Fintoc's hosted checkout. */
-  fintocRedirectUrl?: string;
+  /** Only set right after `create()`: the checkout page (Mercado Pago) to send the browser to. */
+  redirectUrl?: string;
+  provider?: 'MERCADOPAGO' | 'FINTOC';
   createdAt: string;
   paidAt?: string;
 }
@@ -578,10 +579,10 @@ export const paymentApi = {
     return response.json();
   },
 
-  /** Eager check after a Fintoc redirect — webhooks can lag the browser coming back a few seconds. */
-  async syncFintoc(paymentId: number): Promise<Payment> {
+  /** Eager check when the owner comes back from the checkout: the webhook can lag a few seconds. */
+  async sync(paymentId: number): Promise<Payment> {
     const token = authApi.getToken();
-    const response = await fetch(`${API_BASE_URL}/payments/${paymentId}/fintoc-sync`, {
+    const response = await fetch(`${API_BASE_URL}/payments/${paymentId}/sync`, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` },
     });
@@ -592,7 +593,7 @@ export const paymentApi = {
 };
 
 // ---------------------------------------------------------------------------
-// Sitter payouts (Fintoc Transfers) + bank account on file
+// Sitter payouts (paid by an admin) + bank account on file
 // ---------------------------------------------------------------------------
 
 export interface SitterBankAccount {

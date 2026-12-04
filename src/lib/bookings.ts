@@ -166,7 +166,7 @@ export const bookingApi = {
   accept: (id: number) => call<Booking>(`/bookings/${id}/accept`, { method: 'POST' }),
   decline: (id: number, reason: string) =>
     call<Booking>(`/bookings/${id}/decline`, { method: 'POST', body: JSON.stringify({ reason }) }),
-  pay: (id: number) => call<{ fintocRedirectUrl: string | null }>(`/bookings/${id}/pay`, { method: 'POST' }),
+  pay: (id: number) => call<{ redirectUrl: string | null }>(`/bookings/${id}/pay`, { method: 'POST' }),
   cancellation: (id: number) => call<CancellationPreview>(`/bookings/${id}/cancellation`),
   cancel: (id: number, reason: string) =>
     call<Booking>(`/bookings/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) }),

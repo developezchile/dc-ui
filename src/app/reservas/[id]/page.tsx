@@ -131,9 +131,9 @@ export default function BookingPage() {
     setError("");
     try {
       const payment = await bookingApi.pay(Number(id));
-      if (!payment.fintocRedirectUrl)
+      if (!payment.redirectUrl)
         throw new Error("No se pudo abrir el pago");
-      window.location.href = payment.fintocRedirectUrl;
+      window.location.href = payment.redirectUrl;
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);

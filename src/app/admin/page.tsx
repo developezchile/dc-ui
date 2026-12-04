@@ -28,6 +28,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AdminPayouts from '@/components/admin/AdminPayouts';
 import AdminRefunds from '@/components/admin/AdminRefunds';
 import { cn } from '@/lib/utils';
 
@@ -280,8 +281,7 @@ export default function AdminDashboardPage() {
     (tab === 'pets' && pets.length === 0) ||
     (tab === 'sittings' && sittings.length === 0) ||
     (tab === 'payments' && payments.length === 0) ||
-    (tab === 'bank-accounts' && bankAccounts.length === 0) ||
-    (tab === 'payouts' && payouts.length === 0);
+    (tab === 'bank-accounts' && bankAccounts.length === 0);
 
   return (
     <AppShell
@@ -517,46 +517,7 @@ export default function AdminDashboardPage() {
             </Table>
           )}
 
-          {tab === 'payouts' && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead><TableHead>Pet</TableHead><TableHead>Sitter</TableHead>
-                  <TableHead>Amount</TableHead><TableHead>Status</TableHead>
-                  <TableHead>Attempts</TableHead><TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {payouts.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="text-muted-foreground tabular-nums">{p.id}</TableCell>
-                    <TableCell className="font-semibold text-ink">{p.petName ?? '—'}</TableCell>
-                    <TableCell>{p.sitterId}</TableCell>
-                    <TableCell className="tabular-nums">${p.amount} {p.currency}</TableCell>
-                    <TableCell>
-                      <StatusBadge value={p.status} />
-                      {p.status === 'FAILED' && p.lastErrorMessage && (
-                        <p className="mt-1 max-w-xs text-xs whitespace-normal text-red-600">{p.lastErrorMessage}</p>
-                      )}
-                    </TableCell>
-                    <TableCell className="tabular-nums">{p.attempts}</TableCell>
-                    <TableCell>
-                      {p.status === 'FAILED' && (
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          onClick={() => void act(() => adminApi.retryPayout(p.id), `Payout #${p.id} queued for retry`)}
-                        >
-                          <RotateCcwIcon />
-                          Retry
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+          {tab === 'payouts' && <AdminPayouts />}
 
           {tab === 'refunds' && <AdminRefunds />}
 

@@ -24,20 +24,21 @@ function StatusIcon({ className, children }: { className: string; children: Reac
 function PaymentResultContent() {
   const params = useSearchParams();
   const paymentId = params.get('paymentId');
-  const redirectStatus = params.get('status'); // 'success' | 'cancelled' — set by PaymentModal's own URLs
+  // Mercado Pago comes back with result=success|failure|pending (our own param on its back_urls).
+  const result = params.get('result') ?? params.get('status');
 
   const [status, setStatus] = useState<Status>(paymentId ? 'checking' : 'failed');
 
   useEffect(() => {
     if (!paymentId) return;
-    paymentApi.syncFintoc(Number(paymentId))
+    paymentApi.sync(Number(paymentId))
       .then((payment) => {
         if (payment.status === 'COMPLETED') setStatus('success');
         else if (payment.status === 'FAILED') setStatus('failed');
-        else setStatus(redirectStatus === 'cancelled' ? 'cancelled' : 'processing');
+        else setStatus(result === 'failure' || result === 'cancelled' ? 'cancelled' : 'processing');
       })
       .catch(() => setStatus('failed'));
-  }, [paymentId, redirectStatus]);
+  }, [paymentId, result]);
 
   return (
     <AuthFrame>
@@ -46,7 +47,7 @@ function PaymentResultContent() {
           {status === 'checking' && (
             <div className="flex flex-col items-center gap-3">
               <Spinner className="size-7 text-primary" />
-              <p className="text-muted-foreground">Confirming your payment...</p>
+              <p className="text-muted-foreground">Confirmando tu pago…</p>
             </div>
           )}
 
@@ -55,9 +56,9 @@ function PaymentResultContent() {
               <StatusIcon className="bg-sage-50 text-sage-700">
                 <CheckIcon />
               </StatusIcon>
-              <p className="font-display text-xl font-semibold text-ink">Payment successful</p>
+              <p className="font-display text-xl font-semibold text-ink">Pago recibido</p>
               <p className="text-sm text-muted-foreground">
-                Your payment was received. The sitter&apos;s share is routed to them automatically.
+                Tu reserva quedó confirmada. Al cuidador le pagamos cuando termina el cuidado.
               </p>
             </>
           )}
@@ -67,9 +68,9 @@ function PaymentResultContent() {
               <StatusIcon className="bg-amber-50 text-amber-800">
                 <XIcon />
               </StatusIcon>
-              <p className="font-display text-xl font-semibold text-ink">Payment cancelled</p>
+              <p className="font-display text-xl font-semibold text-ink">El pago no se completó</p>
               <p className="text-sm text-muted-foreground">
-                No charge was made. You can try again from the home page whenever you&apos;re ready.
+                No se hizo ningún cargo. Puedes volver a intentarlo desde la reserva.
               </p>
             </>
           )}
@@ -79,10 +80,10 @@ function PaymentResultContent() {
               <StatusIcon className="bg-brand-50 text-brand-700">
                 <ClockIcon />
               </StatusIcon>
-              <p className="font-display text-xl font-semibold text-ink">Still processing</p>
+              <p className="font-display text-xl font-semibold text-ink">Pago en proceso</p>
               <p className="text-sm text-muted-foreground">
-                Fintoc hasn&apos;t confirmed this payment yet. Check back in a minute — it&apos;ll update
-                automatically once confirmed.
+                Mercado Pago todavía no confirma el pago. Revisa tu reserva en unos minutos: se actualiza
+                sola cuando se confirma.
               </p>
             </>
           )}
@@ -92,9 +93,9 @@ function PaymentResultContent() {
               <StatusIcon className="bg-red-50 text-red-600">
                 <CircleAlertIcon />
               </StatusIcon>
-              <p className="font-medium text-red-600">We couldn&apos;t confirm this payment.</p>
+              <p className="font-medium text-red-600">No pudimos confirmar este pago.</p>
               <p className="text-sm text-muted-foreground">
-                If you were charged, contact support — otherwise, feel free to try again.
+                Si se te hizo un cargo, escríbenos; si no, puedes intentarlo de nuevo.
               </p>
             </>
           )}
@@ -102,7 +103,7 @@ function PaymentResultContent() {
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <ButtonLink href="/reservas">Mis reservas</ButtonLink>
             <ButtonLink href="/home" variant="outline">
-              Back to home
+              Ir al inicio
             </ButtonLink>
           </div>
         </CardContent>
