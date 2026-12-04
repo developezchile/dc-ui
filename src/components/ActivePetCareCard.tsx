@@ -1,7 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { CalendarIcon, CheckIcon, ClockIcon, PhoneIcon, UserIcon } from 'lucide-react';
 import { PetCareAssignment } from '@/lib/api';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 interface ActivePetCareCardProps {
   assignment: PetCareAssignment;
@@ -12,12 +18,12 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
   const [confirming, setConfirming] = useState(false);
   const [completing, setCompleting] = useState(false);
 
-  const statusStyles: Record<string, string> = {
-    WAITING_APPROVAL: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    ACTIVE: 'bg-pine-100 text-pine-700 dark:bg-pine-900/30 dark:text-pine-400',
-    UPCOMING: 'bg-pine-100 text-pine-700 dark:bg-pine-900/30 dark:text-pine-400',
-    COMPLETED: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-400',
-    PAID: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  const statusVariants: Record<string, 'warning' | 'success' | 'default' | 'secondary'> = {
+    WAITING_APPROVAL: 'warning',
+    ACTIVE: 'success',
+    UPCOMING: 'default',
+    COMPLETED: 'secondary',
+    PAID: 'success',
   };
 
   const formatDateRange = (start: string, end: string) => {
@@ -43,82 +49,83 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
   };
 
   return (
-    <article className="bg-white dark:bg-stone-900 rounded-xl shadow-sm border border-stone-200 dark:border-stone-800 p-6 hover:shadow-lg transition-shadow">
-      <header className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-pine-100 dark:bg-pine-900/30 flex items-center justify-center text-clay-500 dark:text-clay-400 font-bold text-lg">
+    <Card className="gap-4 px-5 transition-shadow hover:shadow-lg hover:shadow-ink/5">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-100 font-display text-lg font-bold text-brand-800">
             {assignment.petName.charAt(0)}
           </div>
-          <div>
-            <h3 className="font-bold text-lg text-stone-900 dark:text-white">{assignment.petName}</h3>
-            <p className="text-sm text-stone-500 dark:text-stone-400">{assignment.petBreed} · {assignment.petType}</p>
+          <div className="min-w-0">
+            <h3 className="truncate font-display text-lg font-semibold text-ink">{assignment.petName}</h3>
+            <p className="truncate text-sm text-muted-foreground">{assignment.petBreed} · {assignment.petType}</p>
           </div>
         </div>
-        <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyles[assignment.status]}`}>
+        <Badge variant={statusVariants[assignment.status] ?? 'secondary'} className="capitalize">
           {assignment.status.replace('_', ' ')}
-        </span>
+        </Badge>
       </header>
 
-      <div className="space-y-2 mb-4 text-sm text-stone-600 dark:text-stone-400">
-        <p><span className="font-medium">Owner:</span> {assignment.ownerName}</p>
-        <p><span className="font-medium">Contact:</span> {assignment.ownerPhone}</p>
-        <p><span className="font-medium">Period:</span> {formatDateRange(assignment.startDate, assignment.endDate)}</p>
-      </div>
+      <dl className="space-y-1.5 text-sm text-gray-700">
+        <div className="flex items-center gap-2">
+          <UserIcon className="size-4 text-ink-muted" aria-hidden="true" />
+          <dt className="font-semibold">Owner:</dt> <dd>{assignment.ownerName}</dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <PhoneIcon className="size-4 text-ink-muted" aria-hidden="true" />
+          <dt className="font-semibold">Contact:</dt> <dd>{assignment.ownerPhone}</dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <CalendarIcon className="size-4 text-ink-muted" aria-hidden="true" />
+          <dt className="font-semibold">Period:</dt> <dd>{formatDateRange(assignment.startDate, assignment.endDate)}</dd>
+        </div>
+      </dl>
 
       {assignment.notes && (
-        <p className="text-sm text-stone-600 dark:text-stone-400 mb-4 p-3 bg-stone-50 dark:bg-stone-800 rounded-lg italic">
+        <p className="rounded-xl bg-muted p-3 text-sm text-gray-700 italic">
           &quot;{assignment.notes}&quot;
         </p>
       )}
 
-      <footer className="flex items-center justify-between pt-4 border-t border-stone-100 dark:border-stone-800">
-        <p className="text-stone-900 dark:text-white">
-          <span className="text-2xl font-bold">${assignment.dailyRate}</span>
-          <span className="text-sm text-stone-500 dark:text-stone-400">/day</span>
+      <footer className="flex items-center justify-between border-t border-line pt-4">
+        <p className="text-ink">
+          <span className="font-display text-2xl font-semibold tabular-nums">${assignment.dailyRate}</span>
+          <span className="text-sm text-muted-foreground">/day</span>
         </p>
         {assignment.status === 'ACTIVE' && (
           <div className="text-right">
-            <p className="text-xs text-stone-500 dark:text-stone-400">Days left</p>
-            <p className="text-xl font-bold text-clay-500 dark:text-clay-400">{calculateDaysLeft()}</p>
+            <p className="text-xs text-muted-foreground">Days left</p>
+            <p className="font-display text-xl font-semibold text-primary tabular-nums">{calculateDaysLeft()}</p>
           </div>
         )}
       </footer>
 
       {assignment.status === 'WAITING_APPROVAL' && (
-        <p className="mt-4 text-sm text-amber-600 dark:text-amber-400 italic">
-          Waiting for the owner to approve &amp; pay before this sitting starts.
-        </p>
+        <Alert variant="warning">
+          <ClockIcon />
+          <AlertDescription>Waiting for the owner to approve &amp; pay before this sitting starts.</AlertDescription>
+        </Alert>
       )}
 
       {assignment.status === 'ACTIVE' && onMarkCompleted && (
-        <div className="mt-4">
+        <div>
           {confirming ? (
             <div className="flex gap-2">
-              <button
-                onClick={handleComplete}
-                disabled={completing}
-                className="flex-1 px-4 py-2 bg-pine-600 text-white rounded-lg hover:bg-pine-700 transition-colors font-medium disabled:opacity-50"
-              >
+              <Button onClick={handleComplete} disabled={completing} className="flex-1">
+                {completing && <Spinner />}
                 {completing ? 'Completing...' : 'Confirm completion'}
-              </button>
-              <button
-                onClick={() => setConfirming(false)}
-                disabled={completing}
-                className="px-4 py-2 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 transition-colors font-medium dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 disabled:opacity-50"
-              >
+              </Button>
+              <Button variant="outline" onClick={() => setConfirming(false)} disabled={completing}>
                 Cancel
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
-              onClick={() => setConfirming(true)}
-              className="w-full px-4 py-2 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium"
-            >
+            <Button onClick={() => setConfirming(true)} className="w-full">
+              <CheckIcon />
               Mark as completed
-            </button>
+            </Button>
           )}
         </div>
       )}
-    </article>
+    </Card>
   );
 }

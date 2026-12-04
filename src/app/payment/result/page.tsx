@@ -3,10 +3,23 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import Link from 'next/link';
+import { CheckIcon, XIcon, ClockIcon, CircleAlertIcon } from 'lucide-react';
 import { paymentApi } from '@/lib/api';
+import AuthFrame from '@/components/AuthFrame';
+import Spinner from '@/components/Spinner';
+import ButtonLink from '@/components/ui/button-link';
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 type Status = 'checking' | 'success' | 'cancelled' | 'processing' | 'failed';
+
+function StatusIcon({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <div className={cn('mx-auto flex size-14 items-center justify-center rounded-full [&_svg]:size-7', className)}>
+      {children}
+    </div>
+  );
+}
 
 function PaymentResultContent() {
   const params = useSearchParams();
@@ -27,80 +40,77 @@ function PaymentResultContent() {
   }, [paymentId, redirectStatus]);
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800 text-center">
-          <h1 className="text-3xl font-bold text-stone-900 dark:text-white mb-6">Dos Colas</h1>
-
+    <AuthFrame>
+      <Card className="w-full rounded-panel text-center shadow-xl shadow-ink/5">
+        <CardContent className="space-y-4 py-4">
           {status === 'checking' && (
             <div className="flex flex-col items-center gap-3">
-              <div className="h-8 w-8 border-4 border-clay-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-stone-600 dark:text-stone-400">Confirming your payment...</p>
+              <Spinner className="size-7 text-primary" />
+              <p className="text-muted-foreground">Confirming your payment...</p>
             </div>
           )}
 
           {status === 'success' && (
-            <div className="space-y-4">
-              <div className="mx-auto h-14 w-14 rounded-full bg-pine-100 dark:bg-pine-900/30 flex items-center justify-center">
-                <svg className="h-8 w-8 text-pine-600 dark:text-pine-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <p className="text-lg font-semibold text-stone-900 dark:text-white">Payment successful</p>
-              <p className="text-stone-600 dark:text-stone-400 text-sm">
+            <>
+              <StatusIcon className="bg-sage-50 text-sage-700">
+                <CheckIcon />
+              </StatusIcon>
+              <p className="font-display text-xl font-semibold text-ink">Payment successful</p>
+              <p className="text-sm text-muted-foreground">
                 Your payment was received. The sitter&apos;s share is routed to them automatically.
               </p>
-            </div>
+            </>
           )}
 
           {status === 'cancelled' && (
-            <div className="space-y-4">
-              <div className="mx-auto h-14 w-14 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                <svg className="h-8 w-8 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </div>
-              <p className="text-lg font-semibold text-stone-900 dark:text-white">Payment cancelled</p>
-              <p className="text-stone-600 dark:text-stone-400 text-sm">
+            <>
+              <StatusIcon className="bg-amber-50 text-amber-800">
+                <XIcon />
+              </StatusIcon>
+              <p className="font-display text-xl font-semibold text-ink">Payment cancelled</p>
+              <p className="text-sm text-muted-foreground">
                 No charge was made. You can try again from the home page whenever you&apos;re ready.
               </p>
-            </div>
+            </>
           )}
 
           {status === 'processing' && (
-            <div className="space-y-4">
-              <p className="text-lg font-semibold text-stone-900 dark:text-white">Still processing</p>
-              <p className="text-stone-600 dark:text-stone-400 text-sm">
+            <>
+              <StatusIcon className="bg-brand-50 text-brand-700">
+                <ClockIcon />
+              </StatusIcon>
+              <p className="font-display text-xl font-semibold text-ink">Still processing</p>
+              <p className="text-sm text-muted-foreground">
                 Fintoc hasn&apos;t confirmed this payment yet. Check back in a minute — it&apos;ll update
                 automatically once confirmed.
               </p>
-            </div>
+            </>
           )}
 
           {status === 'failed' && (
-            <div className="space-y-4">
-              <p className="text-red-600 dark:text-red-400 font-medium">We couldn&apos;t confirm this payment.</p>
-              <p className="text-stone-600 dark:text-stone-400 text-sm">
+            <>
+              <StatusIcon className="bg-red-50 text-red-600">
+                <CircleAlertIcon />
+              </StatusIcon>
+              <p className="font-medium text-red-600">We couldn&apos;t confirm this payment.</p>
+              <p className="text-sm text-muted-foreground">
                 If you were charged, contact support — otherwise, feel free to try again.
               </p>
-            </div>
+            </>
           )}
 
-          <Link
-            href="/home"
-            className="mt-6 inline-block px-6 py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium"
-          >
+          <ButtonLink href="/home" className="mt-2">
             Back to home
-          </Link>
-        </div>
-      </div>
-    </div>
+          </ButtonLink>
+        </CardContent>
+      </Card>
+    </AuthFrame>
   );
 }
 
 export default function PaymentResultPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<div className="auth-bg min-h-dvh flex-1" />}>
       <PaymentResultContent />
     </Suspense>
   );

@@ -15,7 +15,20 @@ import {
   Payout,
   SmtpSettings,
 } from '@/lib/api';
-import { PawPrint, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { PencilIcon, PlusIcon, RefreshCwIcon, RotateCcwIcon, SendIcon, Trash2Icon } from 'lucide-react';
+import AppShell from '@/components/AppShell';
+import Modal from '@/components/Modal';
+import PageSkeleton from '@/components/PageSkeleton';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'settings';
 
@@ -46,39 +59,49 @@ const TAKE_CARE_STATUSES = ['LOOKING_FOR_SITTER', 'ON_SITTER', 'COMPLETED', 'PAI
 const PAYMENT_STATUSES = ['PENDING', 'COMPLETED', 'FAILED'];
 const PET_STATUSES = ['ACTIVE', 'INACTIVE'];
 
-const th = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400';
-const td = 'px-3 py-2 text-sm text-stone-700 dark:text-stone-200 whitespace-nowrap';
-const input = 'w-full px-3 py-2 rounded-lg border border-stone-300 dark:bg-stone-800 dark:border-stone-600 text-stone-900 dark:text-white text-sm focus:ring-2 focus:ring-clay-500 focus:border-transparent';
-const selectCls = 'px-2 py-1 rounded border border-stone-300 bg-white dark:bg-stone-800 dark:border-stone-600 text-xs text-stone-900 dark:text-white focus:ring-1 focus:ring-clay-500';
+const selectCls =
+  'min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40';
+const selectSmCls =
+  'min-h-9 rounded-full border border-input bg-card px-3 py-1 text-xs font-semibold text-foreground outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40';
 
 function StatusBadge({ value }: { value?: string }) {
-  const tone =
+  const variant =
     value === 'COMPLETED' || value === 'ACTIVE' || value === 'PAID'
-      ? 'bg-pine-100 text-pine-700 dark:bg-pine-900/40 dark:text-pine-300'
+      ? 'success'
       : value === 'FAILED' || value === 'CANCELLED' || value === 'INACTIVE'
-        ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-        : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300';
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${tone}`}>{value ?? '—'}</span>;
+        ? 'destructive'
+        : 'secondary';
+  return <Badge variant={variant}>{value ?? '—'}</Badge>;
 }
 
 function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
   const [arming, setArming] = useState(false);
   if (!arming) {
     return (
-      <button onClick={() => setArming(true)} className="text-xs text-red-600 hover:text-red-500 dark:text-red-400 dark:hover:text-red-300 font-medium">
+      <Button variant="ghost" size="xs" onClick={() => setArming(true)} className="text-red-600 hover:bg-red-50 hover:text-red-800">
+        <Trash2Icon />
         Delete
-      </button>
+      </Button>
     );
   }
   return (
-    <span className="inline-flex gap-2">
-      <button onClick={onConfirm} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white hover:bg-red-500 font-medium">
+    <span className="inline-flex gap-1.5">
+      <Button variant="destructive" size="xs" onClick={onConfirm}>
         Confirm
-      </button>
-      <button onClick={() => setArming(false)} className="text-xs text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-300">
+      </Button>
+      <Button variant="ghost" size="xs" onClick={() => setArming(false)}>
         Cancel
-      </button>
+      </Button>
     </span>
+  );
+}
+
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn('space-y-1.5', className)}>
+      <Label>{label}</Label>
+      {children}
+    </div>
   );
 }
 
@@ -89,7 +112,7 @@ const EMPTY_USER_FORM = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [tab, setTab] = useState<Tab>('users');
   const [loading, setLoading] = useState(false);
@@ -247,418 +270,446 @@ export default function AdminDashboardPage() {
   };
 
   if (authLoading || !isAuthenticated || !isAdmin) {
-    return null;
+    return <PageSkeleton />;
   }
 
-  return (
-    <div className="min-h-screen bg-cream dark:bg-stone-950">
-      <header className="border-b border-stone-200 dark:border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-clay-500/10">
-              <ShieldCheck className="h-5 w-5 text-clay-500 dark:text-clay-400" />
-            </span>
-            <div>
-              <h1 className="text-lg font-bold text-stone-900 dark:text-white leading-tight">Dos Colas Admin</h1>
-              <p className="text-xs text-stone-500 dark:text-stone-400">Signed in as {user?.username}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => void load(tab)}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 dark:text-stone-300 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-            <button
-              onClick={() => { logout(); router.push('/admin/login'); }}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 dark:text-stone-300 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
+  const isEmpty =
+    (tab === 'users' && users.length === 0) ||
+    (tab === 'pets' && pets.length === 0) ||
+    (tab === 'sittings' && sittings.length === 0) ||
+    (tab === 'payments' && payments.length === 0) ||
+    (tab === 'bank-accounts' && bankAccounts.length === 0) ||
+    (tab === 'payouts' && payouts.length === 0);
 
-      <nav className="border-b border-stone-200 dark:border-stone-800 overflow-x-auto">
-        <div className="max-w-7xl mx-auto px-4 flex gap-1">
+  return (
+    <AppShell
+      title="Dos Colas Admin"
+      subtitle={<>Signed in as {user?.username}</>}
+      actions={
+        <Button variant="outline" onClick={() => void load(tab)}>
+          <RefreshCwIcon className={cn(loading && 'animate-spin')} />
+          Refresh
+        </Button>
+      }
+      above={
+        <nav aria-label="Admin sections" className="flex flex-wrap gap-1.5">
           {TABS.map((t) => (
             <button
               key={t.id}
+              type="button"
               onClick={() => setTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+              aria-current={tab === t.id ? 'page' : undefined}
+              className={cn(
+                'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 tab === t.id
-                  ? 'border-clay-500 text-stone-900 dark:text-white'
-                  : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'
-              }`}
+                  ? 'border-ink bg-ink text-cream'
+                  : 'border-transparent text-gray-700 hover:border-line hover:bg-card hover:text-ink'
+              )}
             >
               {t.label}
             </button>
           ))}
+        </nav>
+      }
+    >
+      {error && !showUserForm && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      {notice && (
+        <Alert variant="success" className="mb-4">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+          <Spinner className="size-5 text-primary" /> Loading…
         </div>
-      </nav>
+      ) : (
+        <Card className="gap-0 py-0">
+          {tab === 'users' && (
+            <div>
+              <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+                <p className="text-sm text-muted-foreground">{users.length} users</p>
+                <Button size="sm" onClick={openCreateUser}>
+                  <PlusIcon />
+                  New user
+                </Button>
+              </div>
 
-      <main className="max-w-7xl mx-auto px-4 py-6">
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-            {error}
-          </div>
-        )}
-        {notice && (
-          <div className="mb-4 p-3 bg-pine-50 dark:bg-pine-900/30 border border-pine-200 dark:border-pine-800 rounded-lg text-pine-700 dark:text-pine-300 text-sm">
-            {notice}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="flex items-center justify-center py-20 text-stone-500 dark:text-stone-400">
-            <PawPrint className="h-6 w-6 animate-pulse mr-2" /> Loading…
-          </div>
-        ) : (
-          <div className="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 overflow-x-auto">
-
-            {tab === 'users' && (
-              <div>
-                <div className="flex items-center justify-between p-4 border-b border-stone-200 dark:border-stone-800">
-                  <p className="text-sm text-stone-500 dark:text-stone-400">{users.length} users</p>
-                  <button
-                    onClick={openCreateUser}
-                    className="px-3 py-1.5 text-sm bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium"
-                  >
-                    New user
-                  </button>
-                </div>
-
-                {showUserForm && (
-                  <form onSubmit={submitUserForm} className="p-4 border-b border-stone-200 dark:border-stone-800 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <input className={input} placeholder="Username" required minLength={3} value={userForm.username}
-                      onChange={(e) => setUserForm({ ...userForm, username: e.target.value })} />
-                    <input className={input} type="email" placeholder="Email" required value={userForm.email}
-                      onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} />
-                    <input className={input} type="password" required={!editingUser} minLength={6}
-                      placeholder={editingUser ? 'New password (optional)' : 'Password'} value={userForm.password}
-                      onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} />
-                    {!editingUser && (
-                      <select className={input} value={userForm.role}
-                        onChange={(e) => setUserForm({ ...userForm, role: e.target.value as typeof userForm.role })}>
-                        <option value="OWNER">OWNER</option>
-                        <option value="SITTER">SITTER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
-                    )}
-                    <input className={input} placeholder="First name" value={userForm.firstName}
-                      onChange={(e) => setUserForm({ ...userForm, firstName: e.target.value })} />
-                    <input className={input} placeholder="Last name" value={userForm.lastName}
-                      onChange={(e) => setUserForm({ ...userForm, lastName: e.target.value })} />
-                    <input className={input} placeholder="Phone" value={userForm.phone}
-                      onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} />
-                    <input className={input} placeholder="Address" value={userForm.address}
-                      onChange={(e) => setUserForm({ ...userForm, address: e.target.value })} />
-                    <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-                      <button type="submit" disabled={savingUser}
-                        className="px-4 py-2 text-sm bg-clay-500 text-white rounded-lg hover:bg-clay-600 font-medium disabled:opacity-50">
-                        {savingUser ? 'Saving…' : editingUser ? 'Update user' : 'Create user'}
-                      </button>
-                      <button type="button" onClick={() => setShowUserForm(false)}
-                        className="px-4 py-2 text-sm text-stone-600 dark:text-stone-300 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800">
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                <table className="w-full">
-                  <thead className="border-b border-stone-200 dark:border-stone-800">
-                    <tr>
-                      <th className={th}>ID</th><th className={th}>Username</th><th className={th}>Email</th>
-                      <th className={th}>Name</th><th className={th}>Roles</th><th className={th}>Enabled</th>
-                      <th className={th}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                    {users.map((u) => (
-                      <tr key={u.id}>
-                        <td className={td}>{u.id}</td>
-                        <td className={td}>{u.username}</td>
-                        <td className={td}>{u.email}</td>
-                        <td className={td}>{[u.firstName, u.lastName].filter(Boolean).join(' ') || '—'}</td>
-                        <td className={td}>{u.roles?.join(', ')}</td>
-                        <td className={td}><StatusBadge value={u.enabled ? 'ACTIVE' : 'INACTIVE'} /></td>
-                        <td className={`${td} space-x-3`}>
-                          <button onClick={() => openEditUser(u)} className="text-xs text-clay-600 hover:text-clay-500 dark:text-clay-400 dark:hover:text-clay-300 font-medium">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID</TableHead><TableHead>Username</TableHead><TableHead>Email</TableHead>
+                    <TableHead>Name</TableHead><TableHead>Roles</TableHead><TableHead>Enabled</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {users.map((u) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-muted-foreground tabular-nums">{u.id}</TableCell>
+                      <TableCell className="font-semibold text-ink">{u.username}</TableCell>
+                      <TableCell>{u.email}</TableCell>
+                      <TableCell>{[u.firstName, u.lastName].filter(Boolean).join(' ') || '—'}</TableCell>
+                      <TableCell>
+                        <span className="flex flex-wrap gap-1">
+                          {u.roles?.map((r) => <Badge key={r} variant="default">{r}</Badge>)}
+                        </span>
+                      </TableCell>
+                      <TableCell><StatusBadge value={u.enabled ? 'ACTIVE' : 'INACTIVE'} /></TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Button variant="ghost" size="xs" onClick={() => openEditUser(u)}>
+                            <PencilIcon />
                             Edit
-                          </button>
+                          </Button>
                           {u.id !== user?.id && (
                             <DeleteButton onConfirm={() => void act(() => adminApi.deleteUser(u.id), `User ${u.username} deleted`)} />
                           )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
 
-            {tab === 'pets' && (
-              <table className="w-full">
-                <thead className="border-b border-stone-200 dark:border-stone-800">
-                  <tr>
-                    <th className={th}>ID</th><th className={th}>Name</th><th className={th}>Type</th>
-                    <th className={th}>Breed</th><th className={th}>Age</th><th className={th}>Owner ID</th>
-                    <th className={th}>Status</th><th className={th}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                  {pets.map((p) => (
-                    <tr key={p.id}>
-                      <td className={td}>{p.id}</td>
-                      <td className={td}>{p.name}</td>
-                      <td className={td}>{p.type || '—'}</td>
-                      <td className={td}>{p.breed || '—'}</td>
-                      <td className={td}>{p.age ?? '—'}</td>
-                      <td className={td}>{p.ownerId ?? '—'}</td>
-                      <td className={td}>
-                        <select
-                          className={selectCls}
-                          value={p.status ?? p.petStatus ?? 'ACTIVE'}
-                          onChange={(e) => p.id && void act(() => adminApi.updatePetStatus(p.id!, e.target.value), `Pet ${p.name} → ${e.target.value}`)}
+          {tab === 'pets' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Type</TableHead>
+                  <TableHead>Breed</TableHead><TableHead>Age</TableHead><TableHead>Owner ID</TableHead>
+                  <TableHead>Status</TableHead><TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pets.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell className="text-muted-foreground tabular-nums">{p.id}</TableCell>
+                    <TableCell className="font-semibold text-ink">{p.name}</TableCell>
+                    <TableCell>{p.type || '—'}</TableCell>
+                    <TableCell>{p.breed || '—'}</TableCell>
+                    <TableCell>{p.age ?? '—'}</TableCell>
+                    <TableCell>{p.ownerId ?? '—'}</TableCell>
+                    <TableCell>
+                      <select
+                        aria-label={`Status of ${p.name}`}
+                        className={selectSmCls}
+                        value={p.status ?? p.petStatus ?? 'ACTIVE'}
+                        onChange={(e) => p.id && void act(() => adminApi.updatePetStatus(p.id!, e.target.value), `Pet ${p.name} → ${e.target.value}`)}
+                      >
+                        {PET_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </TableCell>
+                    <TableCell>
+                      {p.id && <DeleteButton onConfirm={() => void act(() => adminApi.deletePet(p.id!), `Pet ${p.name} deleted`)} />}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {tab === 'sittings' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead><TableHead>Pet</TableHead><TableHead>Sitter</TableHead>
+                  <TableHead>Dates</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead>
+                  <TableHead>Set status</TableHead><TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sittings.map((s) => (
+                  <TableRow key={s.id}>
+                    <TableCell className="text-muted-foreground tabular-nums">{s.id}</TableCell>
+                    <TableCell className="font-semibold text-ink">{s.petName}</TableCell>
+                    <TableCell>{s.sitterName || '—'}</TableCell>
+                    <TableCell>{s.startDate} → {s.endDate ?? '?'}</TableCell>
+                    <TableCell className="tabular-nums">${s.totalAmount ?? '—'}</TableCell>
+                    <TableCell><StatusBadge value={s.status} /></TableCell>
+                    <TableCell>
+                      <select
+                        aria-label={`Set status of sitting ${s.id}`}
+                        className={selectSmCls}
+                        value=""
+                        onChange={(e) => e.target.value && void act(() => adminApi.updateTakeCareStatus(s.id, e.target.value), `Sitting #${s.id} → ${e.target.value}`)}
+                      >
+                        <option value="" disabled>Change…</option>
+                        {TAKE_CARE_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                      </select>
+                    </TableCell>
+                    <TableCell>
+                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteTakeCare(s.id), `Sitting #${s.id} deleted`)} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {tab === 'payments' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead><TableHead>Reference</TableHead>
+                  <TableHead>Payer</TableHead><TableHead>Pet</TableHead><TableHead>Total</TableHead>
+                  <TableHead>Status</TableHead><TableHead>Set status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {payments.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell className="text-muted-foreground tabular-nums">{p.id}</TableCell>
+                    <TableCell className="font-mono text-xs">{p.externalReference}</TableCell>
+                    <TableCell>{p.userName?.trim() || p.userId}</TableCell>
+                    <TableCell>{p.petName ?? '—'}</TableCell>
+                    <TableCell className="tabular-nums">${p.totalAmount ?? p.amount} {p.currency ?? ''}</TableCell>
+                    <TableCell><StatusBadge value={p.status} /></TableCell>
+                    <TableCell>
+                      <select
+                        aria-label={`Set status of payment ${p.id}`}
+                        className={selectSmCls}
+                        value=""
+                        onChange={(e) => e.target.value && void act(() => adminApi.updatePaymentStatus(p.id, e.target.value), `Payment #${p.id} → ${e.target.value}`)}
+                      >
+                        <option value="" disabled>Change…</option>
+                        {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                      </select>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {tab === 'bank-accounts' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sitter</TableHead><TableHead>Bank</TableHead>
+                  <TableHead>Type</TableHead><TableHead>Account</TableHead>
+                  <TableHead>RUT</TableHead><TableHead>Holder</TableHead><TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {bankAccounts.map((b) => (
+                  <TableRow key={b.id}>
+                    <TableCell className="font-semibold text-ink">{b.username}</TableCell>
+                    <TableCell>{b.bankName ?? b.bankCode}</TableCell>
+                    <TableCell>{b.accountType}</TableCell>
+                    <TableCell className="font-mono text-xs">{b.accountNumberMasked}</TableCell>
+                    <TableCell>{b.rut}</TableCell>
+                    <TableCell>{b.holderName}</TableCell>
+                    <TableCell>
+                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteBankAccount(b.id), `Bank account for ${b.username} deleted`)} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {tab === 'payouts' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead><TableHead>Pet</TableHead><TableHead>Sitter</TableHead>
+                  <TableHead>Amount</TableHead><TableHead>Status</TableHead>
+                  <TableHead>Attempts</TableHead><TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {payouts.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell className="text-muted-foreground tabular-nums">{p.id}</TableCell>
+                    <TableCell className="font-semibold text-ink">{p.petName ?? '—'}</TableCell>
+                    <TableCell>{p.sitterId}</TableCell>
+                    <TableCell className="tabular-nums">${p.amount} {p.currency}</TableCell>
+                    <TableCell>
+                      <StatusBadge value={p.status} />
+                      {p.status === 'FAILED' && p.lastErrorMessage && (
+                        <p className="mt-1 max-w-xs text-xs whitespace-normal text-red-600">{p.lastErrorMessage}</p>
+                      )}
+                    </TableCell>
+                    <TableCell className="tabular-nums">{p.attempts}</TableCell>
+                    <TableCell>
+                      {p.status === 'FAILED' && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => void act(() => adminApi.retryPayout(p.id), `Payout #${p.id} queued for retry`)}
                         >
-                          {PET_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                      </td>
-                      <td className={td}>
-                        {p.id && <DeleteButton onConfirm={() => void act(() => adminApi.deletePet(p.id!), `Pet ${p.name} deleted`)} />}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+                          <RotateCcwIcon />
+                          Retry
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
 
-            {tab === 'sittings' && (
-              <table className="w-full">
-                <thead className="border-b border-stone-200 dark:border-stone-800">
-                  <tr>
-                    <th className={th}>ID</th><th className={th}>Pet</th><th className={th}>Sitter</th>
-                    <th className={th}>Dates</th><th className={th}>Total</th><th className={th}>Status</th>
-                    <th className={th}>Set status</th><th className={th}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                  {sittings.map((s) => (
-                    <tr key={s.id}>
-                      <td className={td}>{s.id}</td>
-                      <td className={td}>{s.petName}</td>
-                      <td className={td}>{s.sitterName || '—'}</td>
-                      <td className={td}>{s.startDate} → {s.endDate ?? '?'}</td>
-                      <td className={td}>${s.totalAmount ?? '—'}</td>
-                      <td className={td}><StatusBadge value={s.status} /></td>
-                      <td className={td}>
-                        <select
-                          className={selectCls}
-                          value=""
-                          onChange={(e) => e.target.value && void act(() => adminApi.updateTakeCareStatus(s.id, e.target.value), `Sitting #${s.id} → ${e.target.value}`)}
-                        >
-                          <option value="" disabled>Change…</option>
-                          {TAKE_CARE_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
-                        </select>
-                      </td>
-                      <td className={td}>
-                        <DeleteButton onConfirm={() => void act(() => adminApi.deleteTakeCare(s.id), `Sitting #${s.id} deleted`)} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+          {tab === 'settings' && (
+            <div className="max-w-2xl space-y-8 p-6">
+              <div>
+                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Outgoing email (SMTP)</h2>
+                <p className="mb-5 text-sm text-muted-foreground">
+                  Used for account verification and password reset emails. Defaults are pre-filled for{' '}
+                  <a href="https://maileroo.com" target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                    Maileroo
+                  </a>{' '}
+                  — get your username/password from the Maileroo dashboard. If disabled or unset, emails are
+                  only logged on the server (fine for local dev, not for production).
+                </p>
 
-            {tab === 'payments' && (
-              <table className="w-full">
-                <thead className="border-b border-stone-200 dark:border-stone-800">
-                  <tr>
-                    <th className={th}>ID</th><th className={th}>Reference</th>
-                    <th className={th}>Payer</th><th className={th}>Pet</th><th className={th}>Total</th>
-                    <th className={th}>Status</th><th className={th}>Set status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                  {payments.map((p) => (
-                    <tr key={p.id}>
-                      <td className={td}>{p.id}</td>
-                      <td className={`${td} font-mono text-xs`}>{p.externalReference}</td>
-                      <td className={td}>{p.userName?.trim() || p.userId}</td>
-                      <td className={td}>{p.petName ?? '—'}</td>
-                      <td className={td}>${p.totalAmount ?? p.amount} {p.currency ?? ''}</td>
-                      <td className={td}><StatusBadge value={p.status} /></td>
-                      <td className={td}>
-                        <select
-                          className={selectCls}
-                          value=""
-                          onChange={(e) => e.target.value && void act(() => adminApi.updatePaymentStatus(p.id, e.target.value), `Payment #${p.id} → ${e.target.value}`)}
-                        >
-                          <option value="" disabled>Change…</option>
-                          {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {tab === 'bank-accounts' && (
-              <table className="w-full">
-                <thead className="border-b border-stone-200 dark:border-stone-800">
-                  <tr>
-                    <th className={th}>Sitter</th><th className={th}>Bank</th>
-                    <th className={th}>Type</th><th className={th}>Account</th>
-                    <th className={th}>RUT</th><th className={th}>Holder</th><th className={th}></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                  {bankAccounts.map((b) => (
-                    <tr key={b.id}>
-                      <td className={td}>{b.username}</td>
-                      <td className={td}>{b.bankName ?? b.bankCode}</td>
-                      <td className={td}>{b.accountType}</td>
-                      <td className={td}>{b.accountNumberMasked}</td>
-                      <td className={td}>{b.rut}</td>
-                      <td className={td}>{b.holderName}</td>
-                      <td className={td}>
-                        <DeleteButton onConfirm={() => void act(() => adminApi.deleteBankAccount(b.id), `Bank account for ${b.username} deleted`)} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {tab === 'payouts' && (
-              <table className="w-full">
-                <thead className="border-b border-stone-200 dark:border-stone-800">
-                  <tr>
-                    <th className={th}>ID</th><th className={th}>Pet</th><th className={th}>Sitter</th>
-                    <th className={th}>Amount</th><th className={th}>Status</th>
-                    <th className={th}>Attempts</th><th className={th}></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-stone-800/60">
-                  {payouts.map((p) => (
-                    <tr key={p.id}>
-                      <td className={td}>{p.id}</td>
-                      <td className={td}>{p.petName ?? '—'}</td>
-                      <td className={td}>{p.sitterId}</td>
-                      <td className={td}>${p.amount} {p.currency}</td>
-                      <td className={td}>
-                        <StatusBadge value={p.status} />
-                        {p.status === 'FAILED' && p.lastErrorMessage && (
-                          <p className="text-xs text-red-500 dark:text-red-400 mt-1 whitespace-normal max-w-xs">{p.lastErrorMessage}</p>
-                        )}
-                      </td>
-                      <td className={td}>{p.attempts}</td>
-                      <td className={td}>
-                        {p.status === 'FAILED' && (
-                          <button
-                            onClick={() => void act(() => adminApi.retryPayout(p.id), `Payout #${p.id} queued for retry`)}
-                            className="text-xs text-clay-500 hover:text-clay-600 font-medium"
-                          >
-                            Retry
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {tab === 'settings' && (
-              <div className="p-6 max-w-2xl space-y-8">
-                <div>
-                  <h2 className="text-base font-semibold text-stone-900 dark:text-white mb-1">Outgoing email (SMTP)</h2>
-                  <p className="text-sm text-stone-500 dark:text-stone-400 mb-4">
-                    Used for account verification and password reset emails. Defaults are pre-filled for{' '}
-                    <a href="https://maileroo.com" target="_blank" rel="noreferrer" className="text-clay-500 hover:text-clay-600 underline">
-                      Maileroo
-                    </a>{' '}
-                    — get your username/password from the Maileroo dashboard. If disabled or unset, emails are
-                    only logged on the server (fine for local dev, not for production).
-                  </p>
-
-                  <form onSubmit={submitSmtpForm} className="grid gap-3 sm:grid-cols-2">
-                    <input className={input} placeholder="Provider (e.g. maileroo)" value={smtpForm.provider}
+                <form onSubmit={submitSmtpForm} className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Provider">
+                    <Input placeholder="Provider (e.g. maileroo)" value={smtpForm.provider}
                       onChange={(e) => setSmtpForm({ ...smtpForm, provider: e.target.value })} />
-                    <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
-                      <input type="checkbox" checked={smtpForm.enabled}
-                        onChange={(e) => setSmtpForm({ ...smtpForm, enabled: e.target.checked })} />
-                      Enabled (send real email instead of logging)
-                    </label>
+                  </Field>
+                  <Label className="min-h-11 self-end text-gray-700">
+                    <Checkbox checked={smtpForm.enabled}
+                      onCheckedChange={(checked) => setSmtpForm({ ...smtpForm, enabled: checked })} />
+                    Enabled (send real email instead of logging)
+                  </Label>
 
-                    <input className={input} placeholder="Host" required value={smtpForm.host}
+                  <Field label="Host">
+                    <Input placeholder="Host" required value={smtpForm.host}
                       onChange={(e) => setSmtpForm({ ...smtpForm, host: e.target.value })} />
-                    <input className={input} type="number" placeholder="Port" required value={smtpForm.port}
+                  </Field>
+                  <Field label="Port">
+                    <Input type="number" placeholder="Port" required value={smtpForm.port}
                       onChange={(e) => setSmtpForm({ ...smtpForm, port: Number(e.target.value) })} />
+                  </Field>
 
-                    <input className={input} placeholder="Username" value={smtpForm.username}
+                  <Field label="Username">
+                    <Input placeholder="Username" value={smtpForm.username}
                       onChange={(e) => setSmtpForm({ ...smtpForm, username: e.target.value })} />
-                    <input className={input} type="password"
+                  </Field>
+                  <Field label="Password">
+                    <Input type="password"
                       placeholder={smtpSettings?.passwordSet ? 'Password (leave blank to keep current)' : 'Password'}
                       value={smtpForm.password}
                       onChange={(e) => setSmtpForm({ ...smtpForm, password: e.target.value })} />
+                  </Field>
 
-                    <input className={input} type="email" placeholder="From address" required value={smtpForm.fromAddress}
+                  <Field label="From address">
+                    <Input type="email" placeholder="From address" required value={smtpForm.fromAddress}
                       onChange={(e) => setSmtpForm({ ...smtpForm, fromAddress: e.target.value })} />
-                    <input className={input} placeholder="From name" value={smtpForm.fromName}
+                  </Field>
+                  <Field label="From name">
+                    <Input placeholder="From name" value={smtpForm.fromName}
                       onChange={(e) => setSmtpForm({ ...smtpForm, fromName: e.target.value })} />
+                  </Field>
 
-                    <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300 sm:col-span-2">
-                      <input type="checkbox" checked={smtpForm.startTls}
-                        onChange={(e) => setSmtpForm({ ...smtpForm, startTls: e.target.checked })} />
-                      Use STARTTLS (Maileroo: on for port 587, off for port 465)
-                    </label>
+                  <Label className="text-gray-700 sm:col-span-2">
+                    <Checkbox checked={smtpForm.startTls}
+                      onCheckedChange={(checked) => setSmtpForm({ ...smtpForm, startTls: checked })} />
+                    Use STARTTLS (Maileroo: on for port 587, off for port 465)
+                  </Label>
 
-                    <div className="sm:col-span-2">
-                      <button type="submit" disabled={savingSmtp}
-                        className="px-4 py-2 text-sm bg-clay-500 text-white rounded-lg hover:bg-clay-600 font-medium disabled:opacity-50">
-                        {savingSmtp ? 'Saving…' : 'Save settings'}
-                      </button>
-                    </div>
-                  </form>
-                </div>
-
-                <div className="pt-6 border-t border-stone-200 dark:border-stone-800">
-                  <h2 className="text-base font-semibold text-stone-900 dark:text-white mb-1">Send a test email</h2>
-                  <p className="text-sm text-stone-500 dark:text-stone-400 mb-3">
-                    Sends through whatever is currently saved above — save first if you just changed something.
-                  </p>
-                  <div className="flex gap-2">
-                    <input className={input} type="email" placeholder="you@example.com" value={testEmailAddress}
-                      onChange={(e) => setTestEmailAddress(e.target.value)} />
-                    <button
-                      onClick={sendTestEmail}
-                      disabled={sendingTest || !testEmailAddress}
-                      className="px-4 py-2 text-sm bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 font-medium disabled:opacity-50 whitespace-nowrap"
-                    >
-                      {sendingTest ? 'Sending…' : 'Send test email'}
-                    </button>
+                  <div className="sm:col-span-2">
+                    <Button type="submit" disabled={savingSmtp}>
+                      {savingSmtp && <Spinner />}
+                      {savingSmtp ? 'Saving…' : 'Save settings'}
+                    </Button>
                   </div>
+                </form>
+              </div>
+
+              <div className="border-t border-line pt-6">
+                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Send a test email</h2>
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Sends through whatever is currently saved above — save first if you just changed something.
+                </p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input type="email" placeholder="you@example.com" value={testEmailAddress}
+                    aria-label="Test email address"
+                    onChange={(e) => setTestEmailAddress(e.target.value)} />
+                  <Button
+                    variant="outline"
+                    onClick={sendTestEmail}
+                    disabled={sendingTest || !testEmailAddress}
+                  >
+                    {sendingTest ? <Spinner /> : <SendIcon />}
+                    {sendingTest ? 'Sending…' : 'Send test email'}
+                  </Button>
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {((tab === 'users' && users.length === 0) ||
-              (tab === 'pets' && pets.length === 0) ||
-              (tab === 'sittings' && sittings.length === 0) ||
-              (tab === 'payments' && payments.length === 0) ||
-              (tab === 'bank-accounts' && bankAccounts.length === 0) ||
-              (tab === 'payouts' && payouts.length === 0)) && (
-              <p className="p-8 text-center text-sm text-stone-500 dark:text-stone-400">No records.</p>
-            )}
+          {isEmpty && (
+            <p className="p-10 text-center text-sm text-muted-foreground">No records.</p>
+          )}
+        </Card>
+      )}
+
+      <Modal
+        isOpen={showUserForm}
+        onClose={() => setShowUserForm(false)}
+        title={editingUser ? 'Update user' : 'New user'}
+        error={error}
+        className="sm:max-w-xl"
+      >
+        <form onSubmit={submitUserForm} className="grid gap-4 sm:grid-cols-2">
+          <Field label="Username">
+            <Input placeholder="Username" required minLength={3} value={userForm.username}
+              onChange={(e) => setUserForm({ ...userForm, username: e.target.value })} />
+          </Field>
+          <Field label="Email">
+            <Input type="email" placeholder="Email" required value={userForm.email}
+              onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} />
+          </Field>
+          <Field label="Password">
+            <Input type="password" required={!editingUser} minLength={6}
+              placeholder={editingUser ? 'New password (optional)' : 'Password'} value={userForm.password}
+              onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} />
+          </Field>
+          {!editingUser && (
+            <Field label="Role">
+              <select className={selectCls} value={userForm.role}
+                onChange={(e) => setUserForm({ ...userForm, role: e.target.value as typeof userForm.role })}>
+                <option value="OWNER">OWNER</option>
+                <option value="SITTER">SITTER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </Field>
+          )}
+          <Field label="First name">
+            <Input placeholder="First name" value={userForm.firstName}
+              onChange={(e) => setUserForm({ ...userForm, firstName: e.target.value })} />
+          </Field>
+          <Field label="Last name">
+            <Input placeholder="Last name" value={userForm.lastName}
+              onChange={(e) => setUserForm({ ...userForm, lastName: e.target.value })} />
+          </Field>
+          <Field label="Phone">
+            <Input placeholder="Phone" value={userForm.phone}
+              onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} />
+          </Field>
+          <Field label="Address">
+            <Input placeholder="Address" value={userForm.address}
+              onChange={(e) => setUserForm({ ...userForm, address: e.target.value })} />
+          </Field>
+          <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="ghost" onClick={() => setShowUserForm(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={savingUser}>
+              {savingUser && <Spinner />}
+              {savingUser ? 'Saving…' : editingUser ? 'Update user' : 'Create user'}
+            </Button>
           </div>
-        )}
-      </main>
-    </div>
+        </form>
+      </Modal>
+    </AppShell>
   );
 }

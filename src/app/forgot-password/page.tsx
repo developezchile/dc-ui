@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { MailCheckIcon } from 'lucide-react';
 import { authApi } from '@/lib/api';
+import AuthFrame from '@/components/AuthFrame';
+import FormField from '@/components/FormField';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -27,61 +34,59 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-stone-900 dark:text-white">Dos Colas</h1>
-            <p className="text-stone-600 dark:text-stone-400 mt-2">Reset your password</p>
-          </div>
-
+    <AuthFrame>
+      <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
+        <CardHeader>
+          <CardTitle className="text-2xl">Dos Colas</CardTitle>
+          <CardDescription>Reset your password</CardDescription>
+        </CardHeader>
+        <CardContent>
           {submitted ? (
-            <div className="text-center space-y-4">
-              <p className="text-stone-700 dark:text-stone-300">
-                If that email exists, we sent a link to reset your password. Check your inbox.
+            <div className="space-y-4">
+              <Alert variant="success">
+                <MailCheckIcon />
+                <AlertDescription>
+                  If that email exists, we sent a link to reset your password. Check your inbox.
+                </AlertDescription>
+              </Alert>
+              <p className="text-center text-sm">
+                <Link href="/login" className="font-semibold text-primary hover:underline">
+                  Back to login
+                </Link>
               </p>
-              <Link href="/login" className="text-clay-500 hover:text-clay-600 font-medium">
-                Back to login
-              </Link>
             </div>
           ) : (
             <>
               {error && (
-                <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-                  {error}
-                </div>
+                <Alert variant="destructive" className="mb-4">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
               )}
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
-                    placeholder="you@example.com"
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                >
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <FormField
+                  label="Email"
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={setEmail}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+                <Button type="submit" disabled={loading} className="w-full">
+                  {loading && <Spinner />}
                   {loading ? 'Sending...' : 'Send reset link'}
-                </button>
+                </Button>
               </form>
-              <div className="mt-6 text-center">
-                <Link href="/login" className="text-clay-500 hover:text-clay-600 font-medium">
+              <p className="mt-6 text-center text-sm">
+                <Link href="/login" className="font-semibold text-primary hover:underline">
                   Back to login
                 </Link>
-              </div>
+              </p>
             </>
           )}
-        </div>
-      </div>
-    </div>
+        </CardContent>
+      </Card>
+    </AuthFrame>
   );
 }

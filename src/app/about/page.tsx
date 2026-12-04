@@ -1,28 +1,40 @@
 'use client';
 
 import { useRef } from 'react';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
-import { PawPrint } from 'lucide-react';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
+import ButtonLink from '@/components/ui/button-link';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-// Palette pulled from globals.css tokens — clay (terracotta) + pine (green) on cream
-const CLAY = { 300: '#D68F6C', 400: '#C56A44', 500: '#B54A26', 700: '#7F311A' };
-const PINE = { 300: '#7FC2AC', 400: '#55A88D', 500: '#3D8A73', 700: '#235347' };
+// The theme's own scales (globals.css): violet brand + sage, so the shapes follow dark mode too.
+const BRAND = {
+  300: 'var(--color-brand-300)',
+  400: 'var(--color-brand-400)',
+  500: 'var(--color-brand-500)',
+  700: 'var(--color-brand-700)',
+};
+const SAGE = {
+  300: 'var(--color-sage-600)',
+  400: 'var(--color-sage-700)',
+  500: 'var(--color-sage-700)',
+  700: 'var(--color-sage-800)',
+};
+const tint = (color: string, percent: number) => `color-mix(in oklab, ${color} ${percent}%, transparent)`;
 
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")";
 
 const MARQUEE_ITEMS = [
-  { word: 'pet owners', color: CLAY[400] },
-  { word: 'sitters', color: PINE[400] },
-  { word: 'happy dogs', color: CLAY[300] },
-  { word: 'calm cats', color: PINE[300] },
-  { word: 'fair payouts', color: CLAY[500] },
+  { word: 'pet owners', color: BRAND[400] },
+  { word: 'sitters', color: SAGE[400] },
+  { word: 'happy dogs', color: BRAND[300] },
+  { word: 'calm cats', color: SAGE[300] },
+  { word: 'fair payouts', color: BRAND[500] },
 ];
 
 const VALUES = [
@@ -47,24 +59,24 @@ const FLOAT_SHAPES: Array<{
   style: React.CSSProperties;
 }> = [
   // 12:00
-  { depth: 1.2, style: { width: 150, height: 110, top: '0%', left: '50%', transform: 'translateX(-50%)', background: `linear-gradient(135deg, ${CLAY[400]}, ${CLAY[700]})`, borderRadius: 18 } },
+  { depth: 1.2, style: { width: 150, height: 110, top: '0%', left: '50%', transform: 'translateX(-50%)', background: `linear-gradient(135deg, ${BRAND[400]}, ${BRAND[700]})`, borderRadius: 18 } },
   // 1:30
-  { depth: 2.6, style: { width: 130, height: 130, top: '8%', right: '10%', background: `linear-gradient(160deg, ${PINE[300]}, ${PINE[500]})`, borderRadius: '50%' } },
+  { depth: 2.6, style: { width: 130, height: 130, top: '8%', right: '10%', background: `linear-gradient(160deg, ${SAGE[300]}, ${SAGE[500]})`, borderRadius: '50%' } },
   // 3:00
-  { depth: 1.8, style: { width: 120, height: 170, top: '38%', right: '2%', background: `linear-gradient(180deg, ${CLAY[300]}, ${CLAY[500]})`, borderRadius: 16 } },
+  { depth: 1.8, style: { width: 120, height: 170, top: '38%', right: '2%', background: `linear-gradient(180deg, ${BRAND[300]}, ${BRAND[500]})`, borderRadius: 16 } },
   // 4:30
-  { depth: 3.4, style: { width: 170, height: 120, bottom: '10%', right: '10%', background: `linear-gradient(145deg, ${PINE[400]}, ${PINE[700]})`, borderRadius: '50%' } },
+  { depth: 3.4, style: { width: 170, height: 120, bottom: '10%', right: '10%', background: `linear-gradient(145deg, ${SAGE[400]}, ${SAGE[700]})`, borderRadius: '50%' } },
   // 6:00
-  { depth: 1.5, style: { width: 140, height: 140, bottom: '0%', left: '50%', transform: 'translateX(-50%)', background: `linear-gradient(150deg, ${CLAY[500]}, ${CLAY[700]})`, borderRadius: 20 } },
+  { depth: 1.5, style: { width: 140, height: 140, bottom: '0%', left: '50%', transform: 'translateX(-50%)', background: `linear-gradient(150deg, ${BRAND[500]}, ${BRAND[700]})`, borderRadius: 20 } },
   // 7:30
-  { depth: 2.2, style: { width: 150, height: 110, bottom: '10%', left: '10%', background: `linear-gradient(135deg, ${PINE[300]}, ${PINE[500]})`, borderRadius: 16 } },
+  { depth: 2.2, style: { width: 150, height: 110, bottom: '10%', left: '10%', background: `linear-gradient(135deg, ${SAGE[300]}, ${SAGE[500]})`, borderRadius: 16 } },
   // 9:00
-  { depth: 3.0, style: { width: 120, height: 120, top: '40%', left: '2%', background: `linear-gradient(140deg, ${CLAY[300]}, ${CLAY[400]})`, borderRadius: '50%' } },
+  { depth: 3.0, style: { width: 120, height: 120, top: '40%', left: '2%', background: `linear-gradient(140deg, ${BRAND[300]}, ${BRAND[400]})`, borderRadius: '50%' } },
   // 10:30
-  { depth: 1.0, style: { width: 130, height: 160, top: '8%', left: '10%', background: `linear-gradient(170deg, ${PINE[400]}, ${PINE[700]})`, borderRadius: 18 } },
+  { depth: 1.0, style: { width: 130, height: 160, top: '8%', left: '10%', background: `linear-gradient(170deg, ${SAGE[400]}, ${SAGE[700]})`, borderRadius: 18 } },
   // Inner ring (smaller, outside center 30%)
-  { depth: 4.0, style: { width: 85, height: 85, top: '22%', left: '28%', background: `linear-gradient(135deg, ${CLAY[400]}, ${CLAY[500]})`, borderRadius: '50%' } },
-  { depth: 3.6, style: { width: 90, height: 90, bottom: '22%', right: '26%', background: `linear-gradient(135deg, ${PINE[300]}, ${PINE[400]})`, borderRadius: 14 } },
+  { depth: 4.0, style: { width: 85, height: 85, top: '22%', left: '28%', background: `linear-gradient(135deg, ${BRAND[400]}, ${BRAND[500]})`, borderRadius: '50%' } },
+  { depth: 3.6, style: { width: 90, height: 90, bottom: '22%', right: '26%', background: `linear-gradient(135deg, ${SAGE[300]}, ${SAGE[400]})`, borderRadius: 14 } },
 ];
 
 export default function AboutPage() {
@@ -162,7 +174,7 @@ export default function AboutPage() {
               trigger: '.philo-section',
               start: 'bottom 45%',
               once: true,
-              onEnter: () => gsap.to(w, { color: CLAY[500], duration: 0.6, ease: 'power2.out' }),
+              onEnter: () => w.classList.add('text-primary'),
             });
           }
         });
@@ -220,37 +232,27 @@ export default function AboutPage() {
   );
 
   return (
-    <div ref={root} className="min-h-screen bg-cream dark:bg-stone-950 overflow-x-hidden">
-      {/* ───────────────── Nav ───────────────── */}
-      <nav className="border-b border-stone-200/60 dark:border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <PawPrint className="h-6 w-6 text-clay-500" />
-            <span className="text-xl font-bold text-stone-900 dark:text-white">Dos Colas</span>
-          </Link>
-          <Link
-            href="/"
-            className="px-4 py-2 text-stone-700 dark:text-stone-300 font-medium hover:text-clay-500 transition-colors"
-          >
-            Home
-          </Link>
-        </div>
-      </nav>
+    <div ref={root} className="flex min-h-dvh flex-col overflow-x-hidden bg-background">
+      <PublicHeader>
+        <ButtonLink variant="ghost" size="sm" href="/">
+          Home
+        </ButtonLink>
+      </PublicHeader>
 
       {/* ───────────────── Hero: split-text + gradient orbs ───────────────── */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden>
           <div
             className="about-orb absolute rounded-full will-change-transform"
-            style={{ width: 700, height: 700, top: '-30%', left: '-12%', background: 'rgba(197,106,68,0.22)', filter: 'blur(60px)' }}
+            style={{ width: 700, height: 700, top: '-30%', left: '-12%', background: tint(BRAND[400], 28), filter: 'blur(60px)' }}
           />
           <div
             className="about-orb absolute rounded-full will-change-transform"
-            style={{ width: 600, height: 600, bottom: '-35%', right: '-8%', background: 'rgba(85,168,141,0.20)', filter: 'blur(60px)' }}
+            style={{ width: 600, height: 600, bottom: '-35%', right: '-8%', background: tint(SAGE[300], 22), filter: 'blur(60px)' }}
           />
           <div
             className="about-orb absolute rounded-full will-change-transform"
-            style={{ width: 450, height: 450, top: '10%', right: '28%', background: 'rgba(214,143,108,0.18)', filter: 'blur(55px)' }}
+            style={{ width: 450, height: 450, top: '10%', right: '28%', background: tint(BRAND[300], 24), filter: 'blur(55px)' }}
           />
         </div>
         <div
@@ -260,17 +262,17 @@ export default function AboutPage() {
         />
 
         <div className="relative z-[1] max-w-6xl mx-auto px-4 pt-24 pb-20 text-center">
-          <h1 className="about-title text-5xl sm:text-7xl font-bold tracking-tight text-stone-900 dark:text-white">
+          <h1 className="about-title font-display text-5xl sm:text-7xl font-extrabold tracking-[-0.035em] text-ink">
             Two tails, one promise.
           </h1>
-          <p className="about-sub mt-6 text-lg text-stone-600 dark:text-stone-400 max-w-2xl mx-auto">
+          <p className="about-sub mt-6 text-lg leading-relaxed text-gray-700 max-w-2xl mx-auto">
             Dos Colas is the pet-sitting marketplace where care gets scheduled, completed, and paid — without the
             awkward parts.
           </p>
 
           {/* Vertical word marquee */}
           <div className="mt-14 flex items-center justify-center gap-3">
-            <span className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-white whitespace-nowrap leading-none">
+            <span className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink whitespace-nowrap leading-none">
               Built for
             </span>
             <div
@@ -286,7 +288,7 @@ export default function AboutPage() {
                 {MARQUEE_ITEMS.map((item) => (
                   <div
                     key={item.word}
-                    className="marquee-item flex items-center text-3xl sm:text-4xl font-bold tracking-tight whitespace-nowrap will-change-transform leading-none"
+                    className="marquee-item flex items-center font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] whitespace-nowrap will-change-transform leading-none"
                     style={{ height: 56, color: item.color }}
                   >
                     {item.word}
@@ -305,12 +307,12 @@ export default function AboutPage() {
           style={{
             width: 420,
             height: 420,
-            background: 'radial-gradient(circle, rgba(181,74,38,0.10) 0%, transparent 70%)',
+            background: `radial-gradient(circle, ${tint(BRAND[500], 14)} 0%, transparent 70%)`,
           }}
           aria-hidden
         />
         <div className="relative z-[1] max-w-3xl mx-auto px-4">
-          <p className="philo-text text-2xl sm:text-4xl font-semibold leading-snug text-stone-900 dark:text-stone-100 text-center">
+          <p className="philo-text font-display text-2xl sm:text-4xl font-semibold leading-snug tracking-[-0.01em] text-ink text-center [&_*]:transition-colors [&_*]:duration-500">
             Leaving your pet with someone should never feel like a leap of faith. Every sitting on Dos Colas is
             requested, accepted, and completed by a trusted sitter — and the moment the job is done, they get paid
             automatically.
@@ -325,10 +327,10 @@ export default function AboutPage() {
             {VALUES.map((v) => (
               <div
                 key={v.title}
-                className="value-card bg-white dark:bg-stone-900 rounded-xl shadow-sm border border-stone-200 dark:border-stone-800 p-6"
+                className="value-card rounded-panel border border-line bg-card p-6 sm:p-7"
               >
-                <h3 className="font-semibold text-lg text-stone-900 dark:text-white">{v.title}</h3>
-                <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{v.body}</p>
+                <h3 className="font-display text-xl font-bold text-ink">{v.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.body}</p>
               </div>
             ))}
           </div>
@@ -339,8 +341,8 @@ export default function AboutPage() {
       <section className="relative overflow-hidden py-24">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-wide text-clay-500">Visual playground</p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-stone-900 dark:text-white">Move your cursor</h2>
+            <p className="eyebrow">Visual playground</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink">Move your cursor</h2>
           </div>
 
           <div className="relative w-full" style={{ height: '72vh', minHeight: 540 }}>
@@ -349,7 +351,7 @@ export default function AboutPage() {
                 key={i}
                 className="float-el absolute will-change-transform"
                 data-depth={shape.depth}
-                style={{ ...shape.style, boxShadow: '0 20px 60px rgba(74,29,15,0.18)' }}
+                style={{ ...shape.style, boxShadow: `0 20px 60px ${tint('var(--color-ink)', 16)}` }}
                 aria-hidden
               />
             ))}
@@ -358,16 +360,14 @@ export default function AboutPage() {
               data-depth="0.5"
               style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)' }}
             >
-              <span className="text-stone-900/10 dark:text-white/10">Dos</span>
-              <span style={{ color: 'rgba(181,74,38,0.16)' }}>Colas</span>
+              <span className="font-display text-ink/10">Dos</span>
+              <span className="font-display text-primary/20">Colas</span>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="max-w-6xl mx-auto px-4 py-10 text-center text-sm text-stone-500 dark:text-stone-400">
-        © {new Date().getFullYear()} Dos Colas. Pet sitting made simple.
-      </footer>
+<PublicFooter>© {new Date().getFullYear()} Dos Colas. Pet sitting made simple.</PublicFooter>
     </div>
   );
 }

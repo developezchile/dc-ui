@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { TakeCare, paymentApi } from '@/lib/api';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
 // display only — keep in sync with PLATFORM_FEE_PERCENTAGE in AppConfig (dc-api-v2)
 const PLATFORM_FEE_PERCENTAGE = 0.10;
@@ -44,62 +47,49 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
     }
   };
 
+  const row = (label: string, value: React.ReactNode) => (
+    <div className="flex justify-between gap-4 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right font-medium text-ink">{value}</span>
+    </div>
+  );
+
   return (
     <div className="space-y-4">
-      <div className="bg-clay-50 dark:bg-clay-900/20 rounded-lg p-4 space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-stone-400">Pet</span>
-          <span className="font-medium text-stone-900 dark:text-white">{takeCare.petName}</span>
+      <div className="space-y-2 rounded-card border border-line bg-cream p-4">
+        {row('Pet', takeCare.petName)}
+        {row('Sitter', takeCare.sitterName)}
+        {row('Dates', <>{takeCare.startDate} → {takeCare.endDate}</>)}
+        <div className="space-y-2 border-t border-line pt-2">
+          {row('Service cost', <>${takeCare.totalAmount}</>)}
+          {row('Platform fee (10%)', <>${platformFeeAmount}</>)}
         </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-stone-400">Sitter</span>
-          <span className="font-medium text-stone-900 dark:text-white">{takeCare.sitterName}</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-stone-400">Dates</span>
-          <span className="font-medium text-stone-900 dark:text-white">
-            {takeCare.startDate} → {takeCare.endDate}
-          </span>
-        </div>
-        <div className="border-t border-clay-200 dark:border-clay-800 pt-2 flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-stone-400">Service cost</span>
-          <span className="font-medium text-stone-900 dark:text-white">${takeCare.totalAmount}</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-stone-400">Platform fee (10%)</span>
-          <span className="font-medium text-stone-900 dark:text-white">${platformFeeAmount}</span>
-        </div>
-        <div className="border-t border-clay-200 dark:border-clay-800 pt-2 flex justify-between">
-          <span className="font-semibold text-stone-900 dark:text-white">Total to pay</span>
-          <span className="font-bold text-clay-600 dark:text-clay-400 text-lg">
+        <div className="flex items-baseline justify-between border-t border-line pt-2">
+          <span className="font-semibold text-ink">Total to pay</span>
+          <span className="font-display text-xl font-bold text-primary">
             ${totalWithFee} CLP
           </span>
         </div>
       </div>
 
-      <p className="text-sm text-stone-500 dark:text-stone-400">
+      <p className="text-sm text-muted-foreground">
         You&apos;ll be redirected to Fintoc to complete this payment via bank transfer.
       </p>
 
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
-      <div className="flex justify-end gap-3 pt-2">
-        <button
-          onClick={onClose}
-          disabled={loading}
-          className="px-4 py-2 text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600 disabled:opacity-50"
-        >
+      <div className="flex justify-end gap-2 pt-2">
+        <Button variant="outline" onClick={onClose} disabled={loading}>
           Cancel
-        </button>
-        <button
-          onClick={handlePay}
-          disabled={loading}
-          className="px-4 py-2 text-white bg-clay-500 rounded-lg font-medium hover:bg-clay-600 transition-colors disabled:opacity-50"
-        >
+        </Button>
+        <Button onClick={handlePay} disabled={loading}>
+          {loading && <Spinner />}
           {loading ? 'Redirecting…' : 'Pay with Fintoc'}
-        </button>
+        </Button>
       </div>
     </div>
   );

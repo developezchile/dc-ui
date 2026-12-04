@@ -1,13 +1,16 @@
 'use client';
 
 import { Payout } from '@/lib/api';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const STATUS_STYLES: Record<Payout['status'], string> = {
-  PENDING_BANK_ACCOUNT: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  PENDING: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  PROCESSING: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  COMPLETED: 'bg-pine-100 text-pine-800 dark:bg-pine-900/30 dark:text-pine-400',
-  FAILED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+const STATUS_VARIANTS: Record<Payout['status'], 'warning' | 'secondary' | 'default' | 'success' | 'destructive'> = {
+  PENDING_BANK_ACCOUNT: 'warning',
+  PENDING: 'secondary',
+  PROCESSING: 'default',
+  COMPLETED: 'success',
+  FAILED: 'destructive',
 };
 
 const STATUS_LABELS: Record<Payout['status'], string> = {
@@ -25,43 +28,41 @@ interface PayoutListProps {
 export default function PayoutList({ payouts }: PayoutListProps) {
   if (payouts.length === 0) {
     return (
-      <div className="bg-white dark:bg-stone-900 rounded-xl p-6 border border-stone-200 dark:border-stone-800 text-center text-stone-500 dark:text-stone-400 text-sm">
+      <Card className="px-6 text-center text-sm text-muted-foreground">
         No payouts yet — they show up here once an owner pays for a completed sitting.
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
-      <table className="w-full text-sm">
-        <thead className="bg-stone-50 dark:bg-stone-800/50 text-stone-500 dark:text-stone-400">
-          <tr>
-            <th className="text-left px-4 py-3 font-medium">Pet</th>
-            <th className="text-left px-4 py-3 font-medium">Amount</th>
-            <th className="text-left px-4 py-3 font-medium">Status</th>
-            <th className="text-left px-4 py-3 font-medium">Date</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+    <Card className="py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Pet</TableHead>
+            <TableHead>Amount</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Date</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {payouts.map((payout) => (
-            <tr key={payout.id}>
-              <td className="px-4 py-3 text-stone-900 dark:text-white">{payout.petName ?? '—'}</td>
-              <td className="px-4 py-3 text-stone-900 dark:text-white">${payout.amount} {payout.currency}</td>
-              <td className="px-4 py-3">
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${STATUS_STYLES[payout.status]}`}>
-                  {STATUS_LABELS[payout.status]}
-                </span>
+            <TableRow key={payout.id}>
+              <TableCell className="font-medium text-ink">{payout.petName ?? '—'}</TableCell>
+              <TableCell className="text-ink tabular-nums">${payout.amount} {payout.currency}</TableCell>
+              <TableCell>
+                <Badge variant={STATUS_VARIANTS[payout.status]}>{STATUS_LABELS[payout.status]}</Badge>
                 {payout.status === 'FAILED' && payout.lastErrorMessage && (
-                  <p className="text-xs text-red-500 dark:text-red-400 mt-1">{payout.lastErrorMessage}</p>
+                  <p className="mt-1 text-xs text-red-600">{payout.lastErrorMessage}</p>
                 )}
-              </td>
-              <td className="px-4 py-3 text-stone-500 dark:text-stone-400">
+              </TableCell>
+              <TableCell className="text-muted-foreground">
                 {new Date(payout.completedAt ?? payout.createdAt).toLocaleDateString()}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

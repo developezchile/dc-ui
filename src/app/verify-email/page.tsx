@@ -4,7 +4,13 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { CircleCheckIcon } from 'lucide-react';
 import { authApi } from '@/lib/api';
+import AuthFrame from '@/components/AuthFrame';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import ButtonLink from '@/components/ui/button-link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Status = 'verifying' | 'success' | 'error';
 
@@ -28,51 +34,54 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800 text-center">
-          <h1 className="text-3xl font-bold text-stone-900 dark:text-white mb-6">Dos Colas</h1>
-
+    <AuthFrame>
+      <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
+        <CardHeader>
+          <CardTitle className="text-2xl">Dos Colas</CardTitle>
+        </CardHeader>
+        <CardContent>
           {status === 'verifying' && (
-            <div className="flex flex-col items-center gap-3">
-              <div className="h-8 w-8 border-4 border-clay-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-stone-600 dark:text-stone-400">Verifying your email...</p>
+            <div className="flex flex-col items-center gap-3 py-4">
+              <Spinner className="size-7 text-primary" />
+              <p className="text-muted-foreground">Verifying your email...</p>
             </div>
           )}
 
           {status === 'success' && (
             <div className="space-y-4">
-              <p className="text-pine-600 dark:text-pine-400 font-medium">{message}</p>
-              <Link
-                href="/login"
-                className="inline-block px-6 py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium"
-              >
+              <Alert variant="success">
+                <CircleCheckIcon />
+                <AlertDescription className="font-medium">{message}</AlertDescription>
+              </Alert>
+              <ButtonLink href="/login" className="w-full">
                 Go to login
-              </Link>
+              </ButtonLink>
             </div>
           )}
 
           {status === 'error' && (
             <div className="space-y-4">
-              <p className="text-red-600 dark:text-red-400">{message}</p>
-              <p className="text-stone-600 dark:text-stone-400 text-sm">
+              <Alert variant="destructive">
+                <AlertDescription>{message}</AlertDescription>
+              </Alert>
+              <p className="text-sm text-muted-foreground">
                 Need a new link?{' '}
-                <Link href="/login" className="text-clay-500 hover:text-clay-600 font-medium">
+                <Link href="/login" className="font-semibold text-primary hover:underline">
                   Sign in
                 </Link>{' '}
                 and we&apos;ll offer to resend it.
               </p>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+        </CardContent>
+      </Card>
+    </AuthFrame>
   );
 }
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<div className="auth-bg min-h-dvh flex-1" />}>
       <VerifyEmailContent />
     </Suspense>
   );

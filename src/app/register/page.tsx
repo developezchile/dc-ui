@@ -6,6 +6,14 @@ import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { Notyf } from 'notyf';
+import AuthFrame from '@/components/AuthFrame';
+import FormField from '@/components/FormField';
+import Spinner from '@/components/Spinner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -53,122 +61,102 @@ export default function RegisterPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-cream dark:bg-stone-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl p-8 border border-stone-200 dark:border-stone-800">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-stone-900 dark:text-white">Dos Colas</h1>
-            <p className="text-stone-600 dark:text-stone-400 mt-2">Create your account</p>
-          </div>
+  const toggleRole = (role: 'OWNER' | 'SITTER', checked: boolean) => {
+    if (checked) {
+      setRoles([...roles, role]);
+    } else {
+      setRoles(roles.filter(r => r !== role));
+    }
+  };
 
+  return (
+    <AuthFrame>
+      <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
+        <CardHeader>
+          <CardTitle className="text-2xl">Dos Colas</CardTitle>
+          <CardDescription>Create your account</CardDescription>
+        </CardHeader>
+        <CardContent>
           {error && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-              {error}
-            </div>
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Username</label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
-                placeholder="Your username"
-                required
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <FormField
+              label="Username"
+              name="username"
+              value={username}
+              onChange={setUsername}
+              autoComplete="username"
+              placeholder="Your username"
+              required
+            />
+            <FormField
+              label="Email"
+              name="email"
+              type="email"
+              value={email}
+              onChange={setEmail}
+              autoComplete="email"
+              placeholder="your@email.com"
+              required
+            />
+            <FormField
+              label="Password"
+              name="password"
+              type="password"
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              placeholder="Min 6 characters"
+              required
+            />
+            <FormField
+              label="Confirm Password"
+              name="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              placeholder="Repeat password"
+              required
+            />
 
-            <div>
-              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
-                placeholder="your@email.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
-                placeholder="Min 6 characters"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Confirm Password</label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
-                placeholder="Repeat password"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Roles</label>
-              <div className="flex gap-4">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={roles.includes('OWNER')}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setRoles([...roles, 'OWNER']);
-                      } else {
-                        setRoles(roles.filter(r => r !== 'OWNER'));
-                      }
-                    }}
-                    className="w-4 h-4 text-clay-500 focus:ring-clay-500 rounded dark:bg-stone-800 dark:border-stone-600"
-                  />
-                  <span className="text-stone-700 dark:text-stone-300">Pet Owner</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={roles.includes('SITTER')}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setRoles([...roles, 'SITTER']);
-                      } else {
-                        setRoles(roles.filter(r => r !== 'SITTER'));
-                      }
-                    }}
-                    className="w-4 h-4 text-clay-500 focus:ring-clay-500 rounded dark:bg-stone-800 dark:border-stone-600"
-                  />
-                  <span className="text-stone-700 dark:text-stone-300">Pet Sitter</span>
-                </label>
+            <fieldset className="space-y-2">
+              <legend className="mb-1.5 text-sm font-medium text-ink">Roles</legend>
+              <div className="flex flex-wrap gap-3">
+                {([
+                  ['OWNER', 'Pet Owner'],
+                  ['SITTER', 'Pet Sitter'],
+                ] as const).map(([role, label]) => (
+                  <Label
+                    key={role}
+                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-card px-4 font-medium has-data-checked:border-primary has-data-checked:bg-accent"
+                  >
+                    <Checkbox
+                      checked={roles.includes(role)}
+                      onCheckedChange={(checked) => toggleRole(role, checked)}
+                    />
+                    {label}
+                  </Label>
+                ))}
               </div>
-            </div>
+            </fieldset>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-clay-500 text-white rounded-lg hover:bg-clay-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {loading && <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+            <Button type="submit" disabled={loading} className="w-full">
+              {loading && <Spinner />}
               {loading ? 'Creating account...' : 'Sign up'}
-            </button>
+            </Button>
           </form>
 
-          <p className="mt-6 text-center text-stone-600 dark:text-stone-400">
+          <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="text-clay-500 hover:text-clay-600 font-medium">Sign in</Link>
+            <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
           </p>
-        </div>
-      </div>
-    </div>
+        </CardContent>
+      </Card>
+    </AuthFrame>
   );
 }

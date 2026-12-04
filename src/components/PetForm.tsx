@@ -2,6 +2,9 @@
 
 import { Pet } from '@/lib/api';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface PetFormProps {
   pet?: Pet | null;
@@ -9,6 +12,10 @@ interface PetFormProps {
   onSubmit: (pet: Omit<Pet, 'petId'>) => void;
   onCancel: () => void;
 }
+
+// Native <select>/<textarea> drawn like the Input component.
+const fieldClass =
+  'w-full min-w-0 rounded-xl border border-input bg-card px-3.5 py-2 text-base text-foreground outline-none transition-shadow duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 md:text-sm';
 
 export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormProps) {
   const [formData, setFormData] = useState(() => ({
@@ -30,84 +37,73 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Name
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="pet-name">Name</Label>
+        <Input
+          id="pet-name"
           type="text"
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Type
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="pet-type">Type</Label>
+        <Input
+          id="pet-type"
           type="text"
           value={formData.type}
           onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Breed
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="pet-breed">Breed</Label>
+        <Input
+          id="pet-breed"
           type="text"
           value={formData.breed}
           onChange={(e) => setFormData({ ...formData, breed: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-            Age (years)
-          </label>
-          <input
+        <div className="space-y-1.5">
+          <Label htmlFor="pet-age">Age (years)</Label>
+          <Input
+            id="pet-age"
             type="number"
             min="0"
             value={formData.age}
             onChange={(e) => setFormData({ ...formData, age: Number(e.target.value) })}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
             required
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-            Weight (kg)
-          </label>
-          <input
+        <div className="space-y-1.5">
+          <Label htmlFor="pet-weight">Weight (kg)</Label>
+          <Input
+            id="pet-weight"
             type="number"
             min="0"
             step="0.1"
             value={formData.weight}
             onChange={(e) => setFormData({ ...formData, weight: Number(e.target.value) })}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
             required
           />
         </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Status
-        </label>
+      <div className="space-y-1.5">
+        <Label htmlFor="pet-status">Status</Label>
         <select
+          id="pet-status"
           value={formData.petStatus}
           onChange={(e) => setFormData({ ...formData, petStatus: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
+          className={`${fieldClass} min-h-11`}
           required
         >
           <option value="">Select status</option>
@@ -116,32 +112,22 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
         </select>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Notes
-        </label>
+      <div className="space-y-1.5">
+        <Label htmlFor="pet-notes">Notes</Label>
         <textarea
+          id="pet-notes"
           value={formData.notes}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
           rows={3}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-clay-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
+          className={fieldClass}
         />
       </div>
 
-      <div className="flex justify-end gap-3 pt-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-4 py-2 text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
-        >
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
-        </button>
-        <button
-          type="submit"
-          className="px-4 py-2 text-white bg-clay-500 rounded-lg hover:bg-clay-600 transition-colors"
-        >
-          {pet ? 'Update' : 'Create'}
-        </button>
+        </Button>
+        <Button type="submit">{pet ? 'Update' : 'Create'}</Button>
       </div>
     </form>
   );

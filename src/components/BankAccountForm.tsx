@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { bankAccountApi, SitterBankAccount } from '@/lib/api';
 import { Notyf } from 'notyf';
+import Spinner from '@/components/Spinner';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 // Fintoc's institution_id values for Chile's main banks — sent verbatim as the Transfer
 // counterparty's institution_id, so these codes must match Fintoc's vocabulary exactly.
@@ -55,81 +60,86 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 bg-white dark:bg-stone-900 rounded-xl p-6 border border-stone-200 dark:border-stone-800">
-      <h3 className="font-semibold text-stone-900 dark:text-white">
-        {existing ? 'Update payout bank account' : 'Add a payout bank account'}
-      </h3>
-      <p className="text-sm text-stone-500 dark:text-stone-400">
-        Your share of each completed payment is sent here automatically via Fintoc.
-      </p>
+    <Card className="px-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1">
+          <h3 className="font-display text-lg font-semibold text-ink">
+            {existing ? 'Update payout bank account' : 'Add a payout bank account'}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Your share of each completed payment is sent here automatically via Fintoc.
+          </p>
+        </div>
 
-      <div>
-        <label className="block text-sm text-stone-600 dark:text-stone-400 mb-1">Bank</label>
-        <select
-          value={bankCode}
-          onChange={(e) => setBankCode(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white"
-        >
-          {CHILEAN_BANKS.map((b) => (
-            <option key={b.code} value={b.code}>{b.name}</option>
-          ))}
-        </select>
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="bank-code">Bank</Label>
+            <select
+              id="bank-code"
+              value={bankCode}
+              onChange={(e) => setBankCode(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-base text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 md:text-sm"
+            >
+              {CHILEAN_BANKS.map((b) => (
+                <option key={b.code} value={b.code}>{b.name}</option>
+              ))}
+            </select>
+          </div>
 
-      <div>
-        <label className="block text-sm text-stone-600 dark:text-stone-400 mb-1">Account type</label>
-        <select
-          value={accountType}
-          onChange={(e) => setAccountType(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white"
-        >
-          <option value="checking_account">Checking account</option>
-          <option value="sight_account">Sight account (Cuenta Vista)</option>
-        </select>
-      </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="account-type">Account type</Label>
+            <select
+              id="account-type"
+              value={accountType}
+              onChange={(e) => setAccountType(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-base text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 md:text-sm"
+            >
+              <option value="checking_account">Checking account</option>
+              <option value="sight_account">Sight account (Cuenta Vista)</option>
+            </select>
+          </div>
 
-      <div>
-        <label className="block text-sm text-stone-600 dark:text-stone-400 mb-1">Account number</label>
-        <input
-          type="text"
-          required
-          value={accountNumber}
-          onChange={(e) => setAccountNumber(e.target.value)}
-          placeholder={existing ? existing.accountNumberMasked : ''}
-          className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white"
-        />
-      </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="account-number">Account number</Label>
+            <Input
+              id="account-number"
+              type="text"
+              required
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+              placeholder={existing ? existing.accountNumberMasked : ''}
+            />
+          </div>
 
-      <div>
-        <label className="block text-sm text-stone-600 dark:text-stone-400 mb-1">RUT</label>
-        <input
-          type="text"
-          required
-          value={rut}
-          onChange={(e) => setRut(e.target.value)}
-          placeholder="11.111.111-1"
-          className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white"
-        />
-      </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="account-rut">RUT</Label>
+            <Input
+              id="account-rut"
+              type="text"
+              required
+              value={rut}
+              onChange={(e) => setRut(e.target.value)}
+              placeholder="11.111.111-1"
+            />
+          </div>
 
-      <div>
-        <label className="block text-sm text-stone-600 dark:text-stone-400 mb-1">Account holder name</label>
-        <input
-          type="text"
-          required
-          value={holderName}
-          onChange={(e) => setHolderName(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white"
-        />
-      </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="account-holder">Account holder name</Label>
+            <Input
+              id="account-holder"
+              type="text"
+              required
+              value={holderName}
+              onChange={(e) => setHolderName(e.target.value)}
+            />
+          </div>
+        </div>
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="w-full px-4 py-2 bg-clay-500 text-white rounded-lg hover:bg-clay-600 transition-colors font-medium disabled:opacity-50"
-      >
-        {saving ? 'Saving…' : 'Save bank account'}
-      </button>
-    </form>
+        <Button type="submit" disabled={saving} className="w-full">
+          {saving && <Spinner />}
+          {saving ? 'Saving…' : 'Save bank account'}
+        </Button>
+      </form>
+    </Card>
   );
 }

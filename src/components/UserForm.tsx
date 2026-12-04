@@ -2,6 +2,9 @@
 
 import { User } from '@/lib/api';
 import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface UserFormProps {
   user?: User | null;
@@ -19,6 +22,7 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
   useEffect(() => {
     if (user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing: syncs the form when the edited user changes
       setFormData({
         name: user.name,
         email: user.email,
@@ -35,72 +39,55 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Name
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="user-name">Name</Label>
+        <Input
+          id="user-name"
           type="text"
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Email
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="user-email">Email</Label>
+        <Input
+          id="user-email"
           type="email"
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Phone
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="user-phone">Phone</Label>
+        <Input
+          id="user-phone"
           type="tel"
           value={formData.phone}
           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-          Address
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="user-address">Address</Label>
+        <Input
+          id="user-address"
           type="text"
           value={formData.address}
           onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-          className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-stone-800 dark:border-stone-600 dark:text-white"
           required
         />
       </div>
 
-      <div className="flex justify-end gap-3 pt-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-4 py-2 text-stone-700 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
-        >
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
-        </button>
-        <button
-          type="submit"
-          className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          {user ? 'Update' : 'Create'}
-        </button>
+        </Button>
+        <Button type="submit">{user ? 'Update' : 'Create'}</Button>
       </div>
     </form>
   );

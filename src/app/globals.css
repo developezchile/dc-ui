@@ -1,45 +1,252 @@
 @import "tailwindcss";
-@plugin "flyonui";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @import "notyf/notyf.min.css";
 
+/*
+ * The app's look: a cool light-grey ground, a violet accent, Inter for the interface and Bricolage
+ * Grotesque for titles and figures. shadcn's components read the variables in :root, so this is
+ * where the whole app takes its colours from; components keep to the semantic names
+ * (primary, muted, border…) and to the extra scales below (brand, sage, ink, line, cream).
+ *
+ * Dark mode: every colour is a light-dark() pair, so it follows `color-scheme`. That is "light dark"
+ * (the device's setting) unless the header's toggle pinned one, which it does by changing
+ * <meta name="color-scheme"> — mapped to the property at the end of :root. No `dark:` classes: a
+ * component that keeps to these names is right in both.
+ */
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #171717;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
-  /* Brand: clay (replaces orange) */
-  --color-clay-50: #FBEEE6;
-  --color-clay-100: #F3D9C9;
-  --color-clay-200: #E7B79E;
-  --color-clay-300: #D68F6C;
-  --color-clay-400: #C56A44;
-  --color-clay-500: #B54A26;
-  --color-clay-600: #9A3D1E;
-  --color-clay-700: #7F311A;
-  --color-clay-800: #642714;
-  --color-clay-900: #4A1D0F;
-  --color-clay-950: #2E120A;
-
-  /* Secondary / status / success: pine (replaces amber + green) */
-  --color-pine-50: #F1FAF6;
-  --color-pine-100: #DBF0E8;
-  --color-pine-200: #B3DDCF;
-  --color-pine-300: #7FC2AC;
-  --color-pine-400: #55A88D;
-  --color-pine-500: #3D8A73;
-  --color-pine-600: #2F6F5E;
-  --color-pine-700: #235347;
-  --color-pine-800: #1A4036;
-  --color-pine-900: #123028;
-  --color-pine-950: #0A1D18;
-
-  /* Unified warm background (replaces the clay-50 / #FFF2E4 mismatch) */
-  --color-cream: #FBF3EA;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.625);
+  --radius-lg: calc(var(--radius) * 0.75);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.25);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 2);
 }
 
-body {
-  background: var(--color-cream);
-  color: #171717;
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  /* Violet accent: buttons, focus, the active item, things that need attention. In dark mode the
+     scale turns over: 50 is the darkest tint, 800 the lightest, so "text-brand-800 on bg-brand-50"
+     reads in both. */
+  --color-brand-50: light-dark(#eeebff, #1e1840);
+  --color-brand-100: light-dark(#e1dbff, #2a2159);
+  --color-brand-200: light-dark(#c9bfff, #3b2f80);
+  --color-brand-300: light-dark(#a898ff, #5546b8);
+  --color-brand-400: light-dark(#806bf5, #7a68f0);
+  --color-brand-500: light-dark(#5f45eb, #9483ff);
+  --color-brand-600: light-dark(#4a2fe0, #8b7bff);
+  --color-brand-700: light-dark(#3a22c4, #b1a6ff);
+  --color-brand-800: light-dark(#2f1aa8, #cbc3ff);
+  --color-brand-900: light-dark(#20127a, #e3dfff);
+
+  /* Cool greys, turned over in dark mode like the accent. */
+  --color-gray-50: light-dark(#f7f8fb, #16171c);
+  --color-gray-100: light-dark(#eef0f5, #1f2027);
+  --color-gray-200: light-dark(#e3e5ee, #2a2c35);
+  --color-gray-300: light-dark(#c9cbd6, #3a3c48);
+  --color-gray-400: light-dark(#9a9dab, #6b6e7c);
+  --color-gray-500: light-dark(#6b6e7b, #9a9dab);
+  --color-gray-600: light-dark(#4f525e, #b5b8c4);
+  --color-gray-700: light-dark(#3c3e47, #cfd1da);
+  --color-gray-800: light-dark(#25262d, #e3e5ec);
+  --color-gray-900: light-dark(#15161a, #f2f3f7);
+
+  /* Sage: "ok", paid, boarded, seats left. */
+  --color-sage-50: light-dark(#ecf3e0, #17240c);
+  --color-sage-100: light-dark(#dce9c6, #22361a);
+  --color-sage-600: light-dark(#4d7c0f, #84b84a);
+  --color-sage-700: light-dark(#3f6212, #a3cf6e);
+  --color-sage-800: light-dark(#365314, #bfe09a);
+  --color-sage-900: light-dark(#1a2e05, #dcefc4);
+
+  /* Amber (warnings) and red (errors): the steps the app uses, turned over for dark mode. */
+  --color-amber-50: light-dark(#fffbeb, #2a1f06);
+  --color-amber-200: light-dark(#fde68a, #5c4410);
+  --color-amber-800: light-dark(#92400e, #fcd34d);
+  --color-amber-900: light-dark(#78350f, #fde68a);
+  --color-red-50: light-dark(#fef2f2, #2d1111);
+  --color-red-100: light-dark(#fee2e2, #3d1616);
+  --color-red-200: light-dark(#fecaca, #5c2020);
+  --color-red-600: light-dark(#dc2626, #f87171);
+  --color-red-800: light-dark(#991b1b, #fecaca);
+
+  /* A solid red for destructive buttons: white text on it reads in both schemes. */
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+
+  /* Ink: body text and the active state of the navigation; cream: text on ink. They swap in dark
+     mode, so an "bg-ink text-cream" chip stays a contrasting chip. */
+  --color-ink: light-dark(#15161a, #eceef4);
+  --color-ink-soft: light-dark(#3c3e47, #cfd1da);
+  --color-ink-muted: light-dark(#5b5e6b, #a3a6b4);
+  --color-cream: light-dark(#f4f5f9, #0f1014);
+  --color-line: light-dark(#e3e5ee, #2c2e38);
+  /* A dark block that stays dark: the home's highlight and ticket stubs. Ink would turn light in
+     dark mode, and a bright card on a dark page glares. */
+  --color-spotlight: light-dark(#15161a, #2a2160);
+  --color-spotlight-foreground: light-dark(#f4f5f9, #eceef4);
+
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drawer: drawer-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes drawer-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 }
+
+:root {
+  --background: light-dark(#f4f5f9, #0f1014);
+  --foreground: light-dark(#15161a, #eceef4);
+  --card: light-dark(#ffffff, #17181e);
+  --card-foreground: light-dark(#15161a, #eceef4);
+  --popover: light-dark(#ffffff, #1c1d24);
+  --popover-foreground: light-dark(#15161a, #eceef4);
+  /* White on #4a2fe0 is 7.4:1; #110a33 on #8b7bff is 6.3:1. */
+  --primary: light-dark(#4a2fe0, #8b7bff);
+  --primary-foreground: light-dark(#ffffff, #110a33);
+  --secondary: light-dark(#eef0f5, #22232b);
+  --secondary-foreground: light-dark(#15161a, #eceef4);
+  --muted: light-dark(#eef0f5, #22232b);
+  /* 6.0:1 on the light ground, 7.9:1 on the dark one. */
+  --muted-foreground: light-dark(#5b5e6b, #a3a6b4);
+  --accent: light-dark(#eeebff, #241d4d);
+  --accent-foreground: light-dark(#3a22c4, #c9c0ff);
+  --destructive: light-dark(#b91c1c, #f87171);
+  --border: light-dark(#e3e5ee, #2c2e38);
+  --input: light-dark(#d5d8e3, #3a3c48);
+  --ring: light-dark(#4a2fe0, #8b7bff);
+  --chart-1: light-dark(#4a2fe0, #8b7bff);
+  --chart-2: light-dark(#4d7c0f, #84b84a);
+  --chart-3: light-dark(#b45309, #f59e0b);
+  --chart-4: light-dark(#4f525e, #b5b8c4);
+  --chart-5: light-dark(#a898ff, #5546b8);
+  --radius: 1rem;
+
+  /* The device's scheme, unless the header's toggle pinned one in the <meta> (ThemeToggle). */
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+  accent-color: var(--primary);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* A visible focus on everything reachable by keyboard; fields draw their own ring instead. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :is(input, select, textarea):focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* Small caps label over a page title. */
+  .eyebrow {
+    @apply text-[13px] font-semibold tracking-[0.08em] text-ink-muted uppercase;
+  }
+}
+
+/* Background of the sign-in screens: the ground with two very soft violet patches. */
+.auth-bg {
+  background:
+    radial-gradient(36rem 26rem at 6% 8%, color-mix(in oklab, var(--color-brand-200) 45%, transparent), transparent 65%),
+    radial-gradient(28rem 22rem at 96% 96%, color-mix(in oklab, var(--color-brand-100) 55%, transparent), transparent 65%),
+    var(--background);
+}
+
+/* Taken or blocked: stripes. */
+.striped-block {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--color-gray-400) 30%, transparent) 0,
+    color-mix(in oklab, var(--color-gray-400) 30%, transparent) 6px,
+    color-mix(in oklab, var(--color-gray-100) 85%, transparent) 6px,
+    color-mix(in oklab, var(--color-gray-100) 85%, transparent) 12px
+  );
+}
+
+/* ThemeToggle's two faces: only the one for the scheme on screen shows (display: none also takes
+   the other's label away from screen readers). */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .scheme-if-light,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .scheme-if-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-if-light {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-if-dark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-drawer {
+    animation: none;
+  }
+}
+
+/* Notyf toasts (lib/api.ts) in the app's colours. */
+.notyf__toast {
+  border-radius: var(--radius-card);
+  font-family: var(--font-sans);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--color-ink) 18%, transparent);
+}
+.notyf__toast--success { background: var(--color-sage-600) !important; }
+.notyf__toast--error { background: var(--color-danger) !important; }
