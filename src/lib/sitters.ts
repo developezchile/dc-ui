@@ -438,3 +438,21 @@ const longDate = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'shor
 export function shortDate(iso: string): string {
   return longDate.format(new Date(`${iso}T00:00:00Z`));
 }
+
+const PET_TYPE_WORDS: Record<string, string> = {
+  dog: 'Perro', perro: 'Perro', perra: 'Perra',
+  cat: 'Gato', gato: 'Gato', gata: 'Gata',
+  bird: 'Ave', ave: 'Ave', pajaro: 'Pájaro', 'pájaro': 'Pájaro',
+  rabbit: 'Conejo', conejo: 'Conejo',
+  hamster: 'Hámster', 'hámster': 'Hámster',
+  fish: 'Pez', pez: 'Pez',
+  turtle: 'Tortuga', tortuga: 'Tortuga',
+  other: 'Otro', otro: 'Otro',
+};
+
+/** The pet's species is free text: show common ones (also typed in English) in Spanish, the rest as typed. */
+export function petTypeLabel(type: string | null | undefined): string {
+  if (!type) return '';
+  const known = PET_TYPE_WORDS[type.trim().toLowerCase()];
+  return known ?? type.trim();
+}

@@ -7,7 +7,7 @@ import { CalendarIcon, MapPinIcon } from 'lucide-react';
 import Spinner from '@/components/Spinner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatCLP } from '@/lib/sitters';
+import { formatCLP, todayInChile } from '@/lib/sitters';
 
 
 interface SitterRequestProps {
@@ -22,7 +22,7 @@ export default function SitterRequestCard({ pet, onSuccess }: SitterRequestProps
     setIsApplying(true);
     try {
       const user = authApi.getUser();
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayInChile();
       await petsToCareApi.applyToSit(pet.petId, {
         sitterId: user?.id ?? 0,
         startDate: today,

@@ -1,5 +1,6 @@
 'use client';
 
+import { petTypeLabel } from '@/lib/sitters';
 import { useState } from 'react';
 import { CalendarIcon, CheckIcon, ClockIcon, PhoneIcon, UserIcon } from 'lucide-react';
 import { PetCareAssignment } from '@/lib/api';
@@ -48,7 +49,8 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
 
   const formatDateRange = (start: string, end: string) => {
     const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-    return `${new Date(start).toLocaleDateString('es-CL', opts)} - ${new Date(end).toLocaleDateString('es-CL', opts)}`;
+    // Date-only strings parse as UTC midnight, which is the previous day in Chile: read them at noon.
+    return `${new Date(`${start}T12:00:00`).toLocaleDateString('es-CL', opts)} - ${new Date(`${end}T12:00:00`).toLocaleDateString('es-CL', opts)}`;
   };
 
   const calculateDaysLeft = () => {
@@ -77,7 +79,9 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
           </div>
           <div className="min-w-0">
             <h3 className="truncate font-display text-lg font-semibold text-ink">{assignment.petName}</h3>
-            <p className="truncate text-sm text-muted-foreground">{assignment.petBreed} · {assignment.petType}</p>
+            <p className="truncate text-sm text-muted-foreground">
+              {[assignment.petBreed, petTypeLabel(assignment.petType)].filter(Boolean).join(' · ')}
+            </p>
           </div>
         </div>
         <Badge variant={statusVariants[assignment.status] ?? 'secondary'}>
@@ -86,14 +90,18 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
       </header>
 
       <dl className="space-y-1.5 text-sm text-gray-700">
-        <div className="flex items-center gap-2">
-          <UserIcon className="size-4 text-ink-muted" aria-hidden="true" />
-          <dt className="font-semibold">Dueño:</dt> <dd>{assignment.ownerName}</dd>
-        </div>
-        <div className="flex items-center gap-2">
-          <PhoneIcon className="size-4 text-ink-muted" aria-hidden="true" />
-          <dt className="font-semibold">Contacto:</dt> <dd>{assignment.ownerPhone}</dd>
-        </div>
+        {assignment.ownerName && (
+          <div className="flex items-center gap-2">
+            <UserIcon className="size-4 text-ink-muted" aria-hidden="true" />
+            <dt className="font-semibold">Dueño:</dt> <dd>{assignment.ownerName}</dd>
+          </div>
+        )}
+        {assignment.ownerPhone && (
+          <div className="flex items-center gap-2">
+            <PhoneIcon className="size-4 text-ink-muted" aria-hidden="true" />
+            <dt className="font-semibold">Contacto:</dt> <dd className="truncate">{assignment.ownerPhone}</dd>
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <CalendarIcon className="size-4 text-ink-muted" aria-hidden="true" />
           <dt className="font-semibold">Período:</dt> <dd>{formatDateRange(assignment.startDate, assignment.endDate)}</dd>

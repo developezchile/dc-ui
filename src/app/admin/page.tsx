@@ -29,7 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminPayouts from '@/components/admin/AdminPayouts';
-import { formatCLP } from '@/lib/sitters';
+import { formatCLP, petTypeLabel } from '@/lib/sitters';
 import AdminRefunds from '@/components/admin/AdminRefunds';
 import AdminReviews from '@/components/admin/AdminReviews';
 import AdminSitterVerifications from '@/components/admin/AdminSitterVerifications';
@@ -419,7 +419,7 @@ export default function AdminDashboardPage() {
                   <TableRow key={p.id}>
                     <TableCell className="text-muted-foreground tabular-nums">{p.id}</TableCell>
                     <TableCell className="font-semibold text-ink">{p.name}</TableCell>
-                    <TableCell>{p.type || '—'}</TableCell>
+                    <TableCell>{petTypeLabel(p.type) || '—'}</TableCell>
                     <TableCell>{p.breed || '—'}</TableCell>
                     <TableCell>{p.age ?? '—'}</TableCell>
                     <TableCell>{p.ownerId ?? '—'}</TableCell>

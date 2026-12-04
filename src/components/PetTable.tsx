@@ -1,5 +1,6 @@
 'use client';
 
+import { petTypeLabel } from '@/lib/sitters';
 import { HandIcon, PawPrintIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 import {Pet} from '@/lib/api';
 import Spinner from '@/components/Spinner';
@@ -69,7 +70,7 @@ export default function PetTable({ pets, onEdit, onDelete, onLookingForSitter, l
         {pets.map((pet) => (
           <TableRow key={pet.id}>
             <TableCell className="font-semibold text-ink">{pet.name}</TableCell>
-            <TableCell className="text-gray-600">{pet.type}</TableCell>
+            <TableCell className="text-gray-600">{petTypeLabel(pet.type)}</TableCell>
             <TableCell className="text-gray-600">{pet.breed}</TableCell>
             <TableCell className="text-gray-600">{pet.age} {pet.age === 1 ? 'año' : 'años'}</TableCell>
             <TableCell className="text-gray-600">{pet.weight} kg</TableCell>
