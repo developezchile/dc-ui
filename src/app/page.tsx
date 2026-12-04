@@ -93,6 +93,9 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <PublicHeader>
+        <ButtonLink variant="ghost" size="sm" href="/cuidadores" className="hidden sm:inline-flex">
+          Buscar cuidadores
+        </ButtonLink>
         <ButtonLink variant="ghost" size="sm" href="/login">
           Iniciar sesión
         </ButtonLink>
@@ -113,12 +116,12 @@ export default function LandingPage() {
               solicita cuidado y paga de forma segura, todo en un solo lugar.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink size="lg" href="/register">
-                Crear cuenta gratis
+              <ButtonLink size="lg" href="/cuidadores">
+                Buscar cuidadores
                 <ArrowRight data-icon="inline-end" />
               </ButtonLink>
-              <ButtonLink size="lg" variant="outline" href="/login">
-                Iniciar sesión
+              <ButtonLink size="lg" variant="outline" href="/register">
+                Crear cuenta gratis
               </ButtonLink>
             </div>
           </Reveal>

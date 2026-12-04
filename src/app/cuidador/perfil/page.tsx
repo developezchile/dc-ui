@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import PageSkeleton from '@/components/PageSkeleton';
+import BlockedDatesCard from '@/components/sitter/BlockedDatesCard';
 import PhotosManager from '@/components/sitter/PhotosManager';
 import ProfileForm from '@/components/sitter/ProfileForm';
 import PublishCard from '@/components/sitter/PublishCard';
@@ -69,6 +70,7 @@ export default function SitterProfilePage() {
               ))}
             </CardContent>
           </Card>
+          <BlockedDatesCard />
           <ProfileForm profile={profile} onSaved={setProfile} />
         </div>
       )}

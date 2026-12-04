@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
   BadgeCheckIcon,
   CalendarDaysIcon,
+  ChevronLeftIcon,
   ClockIcon,
   HouseIcon,
   MapPinIcon,
@@ -14,6 +16,7 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import PageSkeleton from '@/components/PageSkeleton';
+import AvailabilityCalendar from '@/components/sitter/AvailabilityCalendar';
 import PublicFooter from '@/components/PublicFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -130,6 +133,14 @@ export default function SitterPublicPage() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : (
+          <>
+          <Link
+            href="/cuidadores"
+            className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink"
+          >
+            <ChevronLeftIcon className="size-4" aria-hidden="true" />
+            Buscar cuidadores
+          </Link>
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 space-y-8">
               <Gallery profile={profile} />
@@ -202,7 +213,7 @@ export default function SitterPublicPage() {
               )}
             </div>
 
-            <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+            <aside className="space-y-4">
               <Card>
                 <CardContent className="space-y-4">
                   <h2 className="font-display text-xl font-medium text-ink">Servicios</h2>
@@ -244,6 +255,16 @@ export default function SitterPublicPage() {
                 </CardContent>
               </Card>
 
+              {profile.services.length > 0 && (
+                <Card>
+                  <CardContent>
+                    <Suspense fallback={null}>
+                      <AvailabilityCalendar sitterId={profile.id} services={profile.services} />
+                    </Suspense>
+                  </CardContent>
+                </Card>
+              )}
+
               <Card>
                 <CardContent className="space-y-2">
                   <h2 className="flex items-center gap-2 font-semibold text-ink">
@@ -256,6 +277,7 @@ export default function SitterPublicPage() {
               </Card>
             </aside>
           </div>
+          </>
         )}
       </main>
       <PublicFooter>

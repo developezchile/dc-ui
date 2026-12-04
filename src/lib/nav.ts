@@ -1,4 +1,4 @@
-import { HomeIcon, LayoutDashboardIcon, ShieldIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
+import { HomeIcon, LayoutDashboardIcon, SearchIcon, ShieldIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
 import type { AuthUser, Role } from "@/lib/api";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; role: Role };
@@ -6,6 +6,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; role: Rol
 /** The top bar's tabs: one per area, shown to the roles that can open it. */
 const NAV_ITEMS: NavItem[] = [
   { href: "/home", label: "My pets", icon: HomeIcon, role: "OWNER" },
+  { href: "/cuidadores", label: "Buscar cuidadores", icon: SearchIcon, role: "OWNER" },
   { href: "/dashboard", label: "Sitter dashboard", icon: LayoutDashboardIcon, role: "SITTER" },
   { href: "/cuidador/perfil", label: "Mi perfil público", icon: UserRoundIcon, role: "SITTER" },
   { href: "/admin", label: "Admin", icon: ShieldIcon, role: "ADMIN" },

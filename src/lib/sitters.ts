@@ -223,3 +223,120 @@ export async function shrinkImage(file: File, maxSide = 1600, quality = 0.85): P
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No se pudo procesar la imagen'))), 'image/jpeg', quality),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Search and availability (entrega 2)
+// ---------------------------------------------------------------------------
+
+export type SearchSort = 'RELEVANCE' | 'DISTANCE' | 'PRICE' | 'RATING';
+
+export const SORT_LABEL: Record<SearchSort, string> = {
+  RELEVANCE: 'Recomendados',
+  DISTANCE: 'Más cerca',
+  PRICE: 'Menor precio',
+  RATING: 'Mejor evaluados',
+};
+
+/** Every filter as the query string carries it; empty strings mean "any". */
+export interface SearchFilters {
+  commune: string;
+  lat: string;
+  lng: string;
+  radiusKm: string;
+  service: ServiceType | '';
+  from: string;
+  to: string;
+  species: Species | '';
+  petSize: PetSize | '';
+  maxPrice: string;
+  sort: SearchSort | '';
+  page: string;
+}
+
+export const SEARCH_KEYS: (keyof SearchFilters)[] = [
+  'commune', 'lat', 'lng', 'radiusKm', 'service', 'from', 'to', 'species', 'petSize', 'maxPrice', 'sort', 'page',
+];
+
+export function filtersFrom(params: URLSearchParams): SearchFilters {
+  const filters = {} as SearchFilters;
+  for (const key of SEARCH_KEYS) (filters as unknown as Record<string, string>)[key] = params.get(key) ?? '';
+  return filters;
+}
+
+export function queryFrom(filters: Partial<SearchFilters>): string {
+  const params = new URLSearchParams();
+  for (const key of SEARCH_KEYS) {
+    const value = filters[key];
+    if (value) params.set(key, value);
+  }
+  return params.toString();
+}
+
+export interface SearchItem {
+  id: number;
+  displayName: string;
+  headline: string | null;
+  commune: string | null;
+  region: string | null;
+  approxLat: number | null;
+  approxLng: number | null;
+  distanceKm: number | null;
+  ratingAvg: number | null;
+  reviewCount: number;
+  coverUrl: string | null;
+  service: ServiceType;
+  priceUnit: PriceUnit;
+  ownerPrice: number;
+  flexibleCancellation: boolean;
+}
+
+export interface SearchResult {
+  items: SearchItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  center?: { lat: number; lng: number; radiusKm: number; commune: string | null };
+}
+
+export interface SitterCalendar {
+  service: ServiceType;
+  from: string;
+  to: string;
+  unavailable: string[];
+}
+
+export interface BlockedDates {
+  id: number;
+  from: string;
+  to: string;
+  reason: string | null;
+}
+
+export const searchApi = {
+  search: (filters: Partial<SearchFilters>) => call<SearchResult>(`/public/sitters?${queryFrom(filters)}`, {}, false),
+  communes: () => call<{ communes: string[] }>('/public/communes', {}, false).then((r) => r.communes),
+  calendar: (id: number | string, service: ServiceType) =>
+    call<SitterCalendar>(`/public/sitters/${id}/availability?service=${service}`, {}, false),
+};
+
+export const availabilityApi = {
+  listBlocked: () => call<BlockedDates[]>('/sitters/me/blocked-dates'),
+  block: (from: string, to: string, reason: string) =>
+    call<BlockedDates>('/sitters/me/blocked-dates', {
+      method: 'POST',
+      body: JSON.stringify({ from, to: to || from, reason: reason || null }),
+    }),
+  unblock: (id: number) => call<{ deleted: boolean }>(`/sitters/me/blocked-dates/${id}`, { method: 'DELETE' }),
+};
+
+/** Today in Chile as YYYY-MM-DD, whatever the browser's time zone. */
+export function todayInChile(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+}
+
+const longDate = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** "12 dic" from "2026-12-12" (read as a calendar date, no time zone shifts). */
+export function shortDate(iso: string): string {
+  return longDate.format(new Date(`${iso}T00:00:00Z`));
+}
