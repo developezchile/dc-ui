@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+.git/
+.vscode/
+.idea/
+*.md
+# Los .env* los leería `next build` y podrían pisar la URL de la API del ambiente.
+.env*
+Dockerfile
+.dockerignore
+tsconfig.tsbuildinfo
