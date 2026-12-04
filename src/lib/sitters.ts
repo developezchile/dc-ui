@@ -1,0 +1,225 @@
+import { API_BASE_URL, authApi } from '@/lib/api';
+
+// ---------------------------------------------------------------------------
+// Types (mirror dc-api-v2's SitterProfileService views)
+// ---------------------------------------------------------------------------
+
+export type ServiceType = 'BOARDING' | 'HOUSE_SITTING' | 'DAYCARE' | 'VISIT' | 'WALK';
+export type PriceUnit = 'NIGHT' | 'DAY' | 'HOUR' | 'WALK';
+export type Species = 'DOG' | 'CAT' | 'OTHER';
+export type PetSize = 'SMALL' | 'MEDIUM' | 'LARGE' | 'XLARGE';
+export type CancellationPolicy = 'FLEXIBLE' | 'STANDARD' | 'STRICT';
+export type Badge = 'COMPLETE_PROFILE' | 'FLEXIBLE_CANCELLATION';
+
+export interface SitterPhoto {
+  id: number;
+  url: string;
+  position: number;
+}
+
+export interface PublicSitterService {
+  type: ServiceType;
+  priceUnit: PriceUnit;
+  /** What the owner pays: the sitter's price plus the platform fee. */
+  ownerPrice: number;
+  weekdays: number;
+  checkIn: string | null;
+  checkOut: string | null;
+  maxPets: number;
+  petSizes: PetSize[];
+}
+
+export interface MySitterService extends PublicSitterService {
+  /** What the sitter receives. */
+  price: number;
+  platformFee: number;
+  active: boolean;
+}
+
+interface ProfileTexts {
+  headline: string | null;
+  bio: string | null;
+  routine: string | null;
+  homeDescription: string | null;
+  commune: string | null;
+  region: string | null;
+  yearsExperience: number | null;
+  species: Species[];
+  petSizes: PetSize[];
+  cancellationPolicy: CancellationPolicy;
+  photos: SitterPhoto[];
+  badges: Badge[];
+}
+
+export interface MySitterProfile extends ProfileTexts {
+  userId: number;
+  displayName: string | null;
+  suggestedDisplayName: string;
+  lat: number | null;
+  lng: number | null;
+  published: boolean;
+  services: MySitterService[];
+  missingToPublish: string[];
+  platformFeePercentage: number;
+}
+
+export interface PublicSitterProfile extends ProfileTexts {
+  id: number;
+  displayName: string;
+  approxLat: number | null;
+  approxLng: number | null;
+  ratingAvg: number | null;
+  reviewCount: number;
+  services: PublicSitterService[];
+  memberSince: string | null;
+}
+
+export interface SaveProfileRequest {
+  displayName: string;
+  headline: string;
+  bio: string;
+  routine: string;
+  homeDescription: string;
+  commune: string;
+  region: string;
+  lat: number | null;
+  lng: number | null;
+  yearsExperience: number | null;
+  species: Species[];
+  petSizes: PetSize[];
+  cancellationPolicy: CancellationPolicy;
+}
+
+export interface SaveServiceRequest {
+  price: number;
+  weekdays: number;
+  checkIn: string | null;
+  checkOut: string | null;
+  maxPets: number;
+  petSizes: PetSize[];
+  active: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Labels
+// ---------------------------------------------------------------------------
+
+export const SERVICE_TYPES: ServiceType[] = ['BOARDING', 'HOUSE_SITTING', 'DAYCARE', 'VISIT', 'WALK'];
+
+export const SERVICE_INFO: Record<ServiceType, { label: string; description: string; usesSchedule: boolean }> = {
+  BOARDING: { label: 'Alojamiento', description: 'La mascota se queda en tu casa, de día y de noche.', usesSchedule: true },
+  HOUSE_SITTING: { label: 'Cuidado a domicilio', description: 'Te quedas en la casa del dueño cuidando a su mascota.', usesSchedule: true },
+  DAYCARE: { label: 'Guardería', description: 'La cuidas en tu casa durante el día.', usesSchedule: true },
+  VISIT: { label: 'Visitas', description: 'Pasas a la casa del dueño a darle comida y compañía.', usesSchedule: false },
+  WALK: { label: 'Paseos', description: 'La paseas cerca de su casa.', usesSchedule: false },
+};
+
+export const PRICE_UNIT_LABEL: Record<PriceUnit, string> = {
+  NIGHT: 'por noche',
+  DAY: 'por día',
+  HOUR: 'por hora',
+  WALK: 'por paseo',
+};
+
+export const SPECIES_LABEL: Record<Species, string> = { DOG: 'Perros', CAT: 'Gatos', OTHER: 'Otros' };
+
+export const PET_SIZE_LABEL: Record<PetSize, string> = {
+  SMALL: 'Pequeño · 0–10 kg',
+  MEDIUM: 'Mediano · 10–25 kg',
+  LARGE: 'Grande · 25–45 kg',
+  XLARGE: 'Muy grande · 45+ kg',
+};
+
+export const POLICY_INFO: Record<CancellationPolicy, { label: string; summary: string }> = {
+  FLEXIBLE: { label: 'Flexible', summary: 'Si el dueño cancela antes del inicio, recupera todo.' },
+  STANDARD: { label: 'Estándar', summary: 'Recupera todo si cancela con 48 horas de anticipación; después, la mitad.' },
+  STRICT: { label: 'Estricta', summary: 'Recupera todo con 7 días de anticipación, la mitad con 48 horas; después, nada.' },
+};
+
+export const BADGE_LABEL: Record<Badge, string> = {
+  COMPLETE_PROFILE: 'Perfil completo',
+  FLEXIBLE_CANCELLATION: 'Cancelación flexible',
+};
+
+export const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+/** "Lun, mié y vie" from the bitmask (bit 0 = Monday); "Todos los días" when all seven are on. */
+export function weekdaysText(mask: number): string {
+  if ((mask & 127) === 127) return 'Todos los días';
+  const days = WEEKDAYS.filter((_, i) => mask & (1 << i)).map((d, i) => (i === 0 ? d : d.toLowerCase()));
+  if (days.length <= 1) return days.join('');
+  return `${days.slice(0, -1).join(', ')} y ${days[days.length - 1]}`;
+}
+
+const clp = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+
+export function formatCLP(amount: number): string {
+  return clp.format(amount);
+}
+
+export const REGIONS = [
+  'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso',
+  'Región Metropolitana', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'La Araucanía', 'Los Ríos',
+  'Los Lagos', 'Aysén', 'Magallanes',
+];
+
+// ---------------------------------------------------------------------------
+// API
+// ---------------------------------------------------------------------------
+
+async function call<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (auth) headers.set('Authorization', `Bearer ${authApi.getToken()}`);
+  if (init.body && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  if (auth && response.status === 401) {
+    window.location.href = '/login';
+    throw new Error('Tu sesión expiró');
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const fieldErrors = body.errors ? Object.entries(body.errors).map(([k, v]) => `${k}: ${v}`).join('; ') : '';
+    throw new Error(fieldErrors || body.message || 'No se pudo completar la acción');
+  }
+  return body as T;
+}
+
+export const sitterProfileApi = {
+  getMine: () => call<MySitterProfile>('/sitters/me/profile'),
+  save: (data: SaveProfileRequest) =>
+    call<MySitterProfile>('/sitters/me/profile', { method: 'PUT', body: JSON.stringify(data) }),
+  publish: () => call<MySitterProfile>('/sitters/me/profile/publish', { method: 'POST' }),
+  unpublish: () => call<MySitterProfile>('/sitters/me/profile/unpublish', { method: 'POST' }),
+  /** The image goes as the raw body; the API reads its type from the bytes. */
+  addPhoto: (image: Blob) =>
+    call<SitterPhoto>('/sitters/me/photos', {
+      method: 'POST',
+      body: image,
+      headers: { 'Content-Type': image.type || 'application/octet-stream' },
+    }),
+  deletePhoto: (id: number) => call<MySitterProfile>(`/sitters/me/photos/${id}`, { method: 'DELETE' }),
+  reorderPhotos: (ids: number[]) =>
+    call<MySitterProfile>('/sitters/me/photos/order', { method: 'PUT', body: JSON.stringify({ ids }) }),
+  saveService: (type: ServiceType, data: SaveServiceRequest) =>
+    call<MySitterProfile>(`/sitters/me/services/${type}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteService: (type: ServiceType) =>
+    call<MySitterProfile>(`/sitters/me/services/${type}`, { method: 'DELETE' }),
+  getPublic: (id: number | string) => call<PublicSitterProfile>(`/public/sitters/${id}`, {}, false),
+};
+
+/**
+ * Shrinks a photo in the browser before uploading: at most 1600 px on the long side, re-encoded as
+ * JPEG. A phone photo goes from several MB to a few hundred KB, well under the API's 5 MB limit.
+ */
+export async function shrinkImage(file: File, maxSide = 1600, quality = 0.85): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No se pudo procesar la imagen'))), 'image/jpeg', quality),
+  );
+}
