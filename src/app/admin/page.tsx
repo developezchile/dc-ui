@@ -28,9 +28,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AdminRefunds from '@/components/admin/AdminRefunds';
 import { cn } from '@/lib/utils';
 
-type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'settings';
+type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'refunds' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'users', label: 'Users' },
@@ -39,6 +40,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'payments', label: 'Payments' },
   { id: 'bank-accounts', label: 'Bank Accounts' },
   { id: 'payouts', label: 'Payouts' },
+  { id: 'refunds', label: 'Reembolsos' },
   { id: 'settings', label: 'Email Settings' },
 ];
 
@@ -555,6 +557,8 @@ export default function AdminDashboardPage() {
               </TableBody>
             </Table>
           )}
+
+          {tab === 'refunds' && <AdminRefunds />}
 
           {tab === 'settings' && (
             <div className="max-w-2xl space-y-8 p-6">

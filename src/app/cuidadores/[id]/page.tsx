@@ -8,7 +8,6 @@ import {
   CalendarDaysIcon,
   ChevronLeftIcon,
   ClockIcon,
-  HouseIcon,
   MapPinIcon,
   PawPrintIcon,
   ShieldCheckIcon,
@@ -17,11 +16,11 @@ import {
 } from 'lucide-react';
 import PageSkeleton from '@/components/PageSkeleton';
 import AvailabilityCalendar from '@/components/sitter/AvailabilityCalendar';
+import BookingRequestCard from '@/components/booking/BookingRequestCard';
 import PublicFooter from '@/components/PublicFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import ButtonLink from '@/components/ui/button-link';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/context/AuthContext';
@@ -247,11 +246,11 @@ export default function SitterPublicPage() {
                     ))}
                   </ul>
                   <p className="text-xs text-muted-foreground">Los precios incluyen la tarifa del servicio.</p>
-                  <Button className="w-full" size="lg" disabled>
-                    <HouseIcon />
-                    Solicitar reserva
-                  </Button>
-                  <p className="text-center text-xs text-muted-foreground">Las reservas directas llegan muy pronto.</p>
+                  {profile.services.length > 0 && (
+                    <Suspense fallback={null}>
+                      <BookingRequestCard sitterId={profile.id} services={profile.services} />
+                    </Suspense>
+                  )}
                 </CardContent>
               </Card>
 

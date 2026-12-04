@@ -167,13 +167,13 @@ export const REGIONS = [
 // API
 // ---------------------------------------------------------------------------
 
-async function call<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
+export async function call<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
   const headers = new Headers(init.headers);
   if (auth) headers.set('Authorization', `Bearer ${authApi.getToken()}`);
   if (init.body && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
   const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
   if (auth && response.status === 401) {
-    window.location.href = '/login';
+    window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
     throw new Error('Tu sesión expiró');
   }
   const body = await response.json().catch(() => ({}));

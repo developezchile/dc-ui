@@ -99,9 +99,12 @@ function PaymentResultContent() {
             </>
           )}
 
-          <ButtonLink href="/home" className="mt-2">
-            Back to home
-          </ButtonLink>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <ButtonLink href="/reservas">Mis reservas</ButtonLink>
+            <ButtonLink href="/home" variant="outline">
+              Back to home
+            </ButtonLink>
+          </div>
         </CardContent>
       </Card>
     </AuthFrame>
