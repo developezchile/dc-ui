@@ -8,6 +8,26 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { formatCLP } from '@/lib/sitters';
+
+export const ASSIGNMENT_STATUS_LABEL: Record<PetCareAssignment['status'], string> = {
+  WAITING_APPROVAL: 'Esperando aprobación',
+  ACTIVE: 'Activo',
+  UPCOMING: 'Próximo',
+  COMPLETED: 'Terminado',
+  PAID: 'Pagado',
+};
+
+/** Statuses the API can also send for direct bookings, outside the assignment type above. */
+const OTHER_STATUS_LABEL: Record<string, string> = {
+  REQUESTED: 'Solicitada',
+  WAITING_PAYMENT: 'Esperando pago',
+  ON_SITTER: 'En cuidado',
+  DECLINED: 'Rechazada',
+  EXPIRED: 'Vencida',
+  CANCELLED: 'Cancelada',
+  LOOKING_FOR_SITTER: 'Buscando cuidador',
+};
 
 interface ActivePetCareCardProps {
   assignment: PetCareAssignment;
@@ -28,7 +48,7 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
 
   const formatDateRange = (start: string, end: string) => {
     const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-    return `${new Date(start).toLocaleDateString('en-US', opts)} - ${new Date(end).toLocaleDateString('en-US', opts)}`;
+    return `${new Date(start).toLocaleDateString('es-CL', opts)} - ${new Date(end).toLocaleDateString('es-CL', opts)}`;
   };
 
   const calculateDaysLeft = () => {
@@ -60,23 +80,23 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
             <p className="truncate text-sm text-muted-foreground">{assignment.petBreed} · {assignment.petType}</p>
           </div>
         </div>
-        <Badge variant={statusVariants[assignment.status] ?? 'secondary'} className="capitalize">
-          {assignment.status.replace('_', ' ')}
+        <Badge variant={statusVariants[assignment.status] ?? 'secondary'}>
+          {ASSIGNMENT_STATUS_LABEL[assignment.status] ?? OTHER_STATUS_LABEL[assignment.status] ?? assignment.status}
         </Badge>
       </header>
 
       <dl className="space-y-1.5 text-sm text-gray-700">
         <div className="flex items-center gap-2">
           <UserIcon className="size-4 text-ink-muted" aria-hidden="true" />
-          <dt className="font-semibold">Owner:</dt> <dd>{assignment.ownerName}</dd>
+          <dt className="font-semibold">Dueño:</dt> <dd>{assignment.ownerName}</dd>
         </div>
         <div className="flex items-center gap-2">
           <PhoneIcon className="size-4 text-ink-muted" aria-hidden="true" />
-          <dt className="font-semibold">Contact:</dt> <dd>{assignment.ownerPhone}</dd>
+          <dt className="font-semibold">Contacto:</dt> <dd>{assignment.ownerPhone}</dd>
         </div>
         <div className="flex items-center gap-2">
           <CalendarIcon className="size-4 text-ink-muted" aria-hidden="true" />
-          <dt className="font-semibold">Period:</dt> <dd>{formatDateRange(assignment.startDate, assignment.endDate)}</dd>
+          <dt className="font-semibold">Período:</dt> <dd>{formatDateRange(assignment.startDate, assignment.endDate)}</dd>
         </div>
       </dl>
 
@@ -88,12 +108,12 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
 
       <footer className="flex items-center justify-between border-t border-line pt-4">
         <p className="text-ink">
-          <span className="font-display text-2xl font-semibold tabular-nums">${assignment.dailyRate}</span>
-          <span className="text-sm text-muted-foreground">/day</span>
+          <span className="font-display text-2xl font-semibold tabular-nums">{formatCLP(assignment.dailyRate)}</span>
+          <span className="text-sm text-muted-foreground">/día</span>
         </p>
         {assignment.status === 'ACTIVE' && (
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Days left</p>
+            <p className="text-xs text-muted-foreground">Días restantes</p>
             <p className="font-display text-xl font-semibold text-primary tabular-nums">{calculateDaysLeft()}</p>
           </div>
         )}
@@ -102,7 +122,7 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
       {assignment.status === 'WAITING_APPROVAL' && (
         <Alert variant="warning">
           <ClockIcon />
-          <AlertDescription>Waiting for the owner to approve &amp; pay before this sitting starts.</AlertDescription>
+          <AlertDescription>Esperando que el dueño apruebe y pague para empezar el cuidado.</AlertDescription>
         </Alert>
       )}
 
@@ -112,16 +132,16 @@ export default function ActivePetCareCard({ assignment, onMarkCompleted }: Activ
             <div className="flex gap-2">
               <Button onClick={handleComplete} disabled={completing} className="flex-1">
                 {completing && <Spinner />}
-                {completing ? 'Completing...' : 'Confirm completion'}
+                {completing ? 'Terminando…' : 'Confirmar término'}
               </Button>
               <Button variant="outline" onClick={() => setConfirming(false)} disabled={completing}>
-                Cancel
+                Cancelar
               </Button>
             </div>
           ) : (
             <Button onClick={() => setConfirming(true)} className="w-full">
               <CheckIcon />
-              Mark as completed
+              Marcar como terminado
             </Button>
           )}
         </div>

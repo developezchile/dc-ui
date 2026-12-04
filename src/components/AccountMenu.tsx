@@ -15,7 +15,7 @@ import type { AuthUser } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { signInPathFor } from "@/lib/nav";
 
-const ROLE_LABELS: Record<string, string> = { OWNER: "Pet owner", SITTER: "Pet sitter", ADMIN: "Admin" };
+const ROLE_LABELS: Record<string, string> = { OWNER: "Dueño", SITTER: "Cuidador", ADMIN: "Admin" };
 
 /** The account's menu in the top bar: who is signed in, their roles and the way out. */
 export default function AccountMenu({ user }: { user: AuthUser }) {
@@ -31,7 +31,7 @@ export default function AccountMenu({ user }: { user: AuthUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Account of ${user.username}`}
+        aria-label={`Cuenta de ${user.username}`}
         className="flex min-h-11 shrink-0 items-center gap-2 rounded-full py-0 pr-3 pl-0 text-sm font-semibold text-gray-700 outline-none hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <span
@@ -60,7 +60,7 @@ export default function AccountMenu({ user }: { user: AuthUser }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={signOut}>
           <LogOutIcon />
-          Log out
+          Cerrar sesión
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

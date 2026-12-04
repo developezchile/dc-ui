@@ -18,7 +18,7 @@ function VerifyEmailContent() {
   const params = useSearchParams();
   const token = params.get('token');
   const [status, setStatus] = useState<Status>(token ? 'verifying' : 'error');
-  const [message, setMessage] = useState(token ? '' : 'Missing verification token.');
+  const [message, setMessage] = useState(token ? '' : 'Falta el token de verificación.');
 
   useEffect(() => {
     if (!token) return;
@@ -29,7 +29,7 @@ function VerifyEmailContent() {
       })
       .catch((err) => {
         setStatus('error');
-        setMessage(err instanceof Error ? err.message : 'Verification failed');
+        setMessage(err instanceof Error ? err.message : 'No pudimos verificar tu correo');
       });
   }, [token]);
 
@@ -43,7 +43,7 @@ function VerifyEmailContent() {
           {status === 'verifying' && (
             <div className="flex flex-col items-center gap-3 py-4">
               <Spinner className="size-7 text-primary" />
-              <p className="text-muted-foreground">Verifying your email...</p>
+              <p className="text-muted-foreground">Verificando tu correo...</p>
             </div>
           )}
 
@@ -54,7 +54,7 @@ function VerifyEmailContent() {
                 <AlertDescription className="font-medium">{message}</AlertDescription>
               </Alert>
               <ButtonLink href="/login" className="w-full">
-                Go to login
+                Ir a iniciar sesión
               </ButtonLink>
             </div>
           )}
@@ -65,11 +65,11 @@ function VerifyEmailContent() {
                 <AlertDescription>{message}</AlertDescription>
               </Alert>
               <p className="text-sm text-muted-foreground">
-                Need a new link?{' '}
+                ¿Necesitas un enlace nuevo?{' '}
                 <Link href="/login" className="font-semibold text-primary hover:underline">
-                  Sign in
+                  Inicia sesión
                 </Link>{' '}
-                and we&apos;ll offer to resend it.
+                y te ofreceremos reenviarlo.
               </p>
             </div>
           )}

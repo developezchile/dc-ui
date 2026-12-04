@@ -4,6 +4,7 @@ import { Payout } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { formatCLP } from '@/lib/sitters';
 
 const STATUS_VARIANTS: Record<Payout['status'], 'warning' | 'secondary' | 'default' | 'success' | 'destructive'> = {
   PENDING_BANK_ACCOUNT: 'warning',
@@ -14,11 +15,11 @@ const STATUS_VARIANTS: Record<Payout['status'], 'warning' | 'secondary' | 'defau
 };
 
 const STATUS_LABELS: Record<Payout['status'], string> = {
-  PENDING_BANK_ACCOUNT: 'Waiting for bank account',
-  PENDING: 'Queued',
-  PROCESSING: 'Processing',
-  COMPLETED: 'Paid out',
-  FAILED: 'Failed',
+  PENDING_BANK_ACCOUNT: 'Sin datos de pago',
+  PENDING: 'Por pagar',
+  PROCESSING: 'En proceso',
+  COMPLETED: 'Pagado',
+  FAILED: 'Con problema',
 };
 
 interface PayoutListProps {
@@ -29,7 +30,7 @@ export default function PayoutList({ payouts }: PayoutListProps) {
   if (payouts.length === 0) {
     return (
       <Card className="px-6 text-center text-sm text-muted-foreground">
-        No payouts yet — they show up here once an owner pays for a completed sitting.
+        Aún no tienes pagos. Aparecerán aquí cuando termine un cuidado pagado.
       </Card>
     );
   }
@@ -39,17 +40,17 @@ export default function PayoutList({ payouts }: PayoutListProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Pet</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Date</TableHead>
+            <TableHead>Mascota</TableHead>
+            <TableHead>Monto</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Fecha</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {payouts.map((payout) => (
             <TableRow key={payout.id}>
               <TableCell className="font-medium text-ink">{payout.petName ?? '—'}</TableCell>
-              <TableCell className="text-ink tabular-nums">${payout.amount} {payout.currency}</TableCell>
+              <TableCell className="text-ink tabular-nums">{payout.currency === 'CLP' ? formatCLP(payout.amount) : `${payout.amount} ${payout.currency}`}</TableCell>
               <TableCell>
                 <Badge variant={STATUS_VARIANTS[payout.status]}>{STATUS_LABELS[payout.status]}</Badge>
                 {payout.status === 'FAILED' && payout.lastErrorMessage && (
@@ -57,7 +58,7 @@ export default function PayoutList({ payouts }: PayoutListProps) {
                 )}
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {new Date(payout.completedAt ?? payout.createdAt).toLocaleDateString()}
+                {new Date(payout.completedAt ?? payout.createdAt).toLocaleDateString('es-CL')}
               </TableCell>
             </TableRow>
           ))}

@@ -28,7 +28,7 @@ export default function UserTable({ users, onEdit, onDelete, loading }: UserTabl
         <span className="flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
           <UserIcon className="size-6" aria-hidden="true" />
         </span>
-        <p>No users found. Add your first user!</p>
+        <p>No hay usuarios. ¡Agrega el primero!</p>
       </div>
     );
   }
@@ -37,11 +37,11 @@ export default function UserTable({ users, onEdit, onDelete, loading }: UserTabl
     <Table>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead>Name</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Phone</TableHead>
-          <TableHead>Address</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>Nombre</TableHead>
+          <TableHead>Correo</TableHead>
+          <TableHead>Teléfono</TableHead>
+          <TableHead>Dirección</TableHead>
+          <TableHead className="text-right">Acciones</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -53,15 +53,15 @@ export default function UserTable({ users, onEdit, onDelete, loading }: UserTabl
             <TableCell className="text-gray-600">{user.address}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="icon-sm" onClick={() => onEdit(user)} title="Edit" aria-label="Edit">
+                <Button variant="ghost" size="icon-sm" onClick={() => onEdit(user)} title="Editar" aria-label="Editar">
                   <PencilIcon />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => user.id && onDelete(user.id)}
-                  title="Delete"
-                  aria-label="Delete"
+                  title="Eliminar"
+                  aria-label="Eliminar"
                   className="text-red-600 hover:bg-red-50 hover:text-red-800"
                 >
                   <Trash2Icon />

@@ -50,10 +50,10 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
         rut,
         holderName,
       });
-      notyf.success('Bank account saved — any held payouts will be sent shortly.');
+      notyf.success('Cuenta bancaria guardada. Te pagaremos aquí cuando termine cada cuidado.');
       onSaved();
     } catch (err) {
-      notyf.error(err instanceof Error ? err.message : 'Failed to save bank account');
+      notyf.error(err instanceof Error ? err.message : 'No se pudo guardar la cuenta bancaria');
     } finally {
       setSaving(false);
     }
@@ -64,16 +64,16 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1">
           <h3 className="font-display text-lg font-semibold text-ink">
-            {existing ? 'Update payout bank account' : 'Add a payout bank account'}
+            {existing ? 'Actualiza tu cuenta bancaria para pagos' : 'Agrega una cuenta bancaria para pagos'}
           </h3>
           <p className="text-sm text-muted-foreground">
-            If you choose bank transfer, we send your share of each finished care here.
+            Si eliges transferencia bancaria, te enviamos aquí tu parte de cada cuidado terminado.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="bank-code">Bank</Label>
+            <Label htmlFor="bank-code">Banco</Label>
             <select
               id="bank-code"
               value={bankCode}
@@ -87,20 +87,20 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="account-type">Account type</Label>
+            <Label htmlFor="account-type">Tipo de cuenta</Label>
             <select
               id="account-type"
               value={accountType}
               onChange={(e) => setAccountType(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-base text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 md:text-sm"
             >
-              <option value="checking_account">Checking account</option>
-              <option value="sight_account">Sight account (Cuenta Vista)</option>
+              <option value="checking_account">Cuenta corriente</option>
+              <option value="sight_account">Cuenta vista</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="account-number">Account number</Label>
+            <Label htmlFor="account-number">Número de cuenta</Label>
             <Input
               id="account-number"
               type="text"
@@ -124,7 +124,7 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="account-holder">Account holder name</Label>
+            <Label htmlFor="account-holder">Nombre del titular</Label>
             <Input
               id="account-holder"
               type="text"
@@ -137,7 +137,7 @@ export default function BankAccountForm({ existing, onSaved }: BankAccountFormPr
 
         <Button type="submit" disabled={saving} className="w-full">
           {saving && <Spinner />}
-          {saving ? 'Saving…' : 'Save bank account'}
+          {saving ? 'Guardando…' : 'Guardar cuenta bancaria'}
         </Button>
       </form>
     </Card>

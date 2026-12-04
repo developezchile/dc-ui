@@ -39,7 +39,7 @@ export default function PetsPage() {
       const data = await petApi.getAll(authApi.getToken() || '');
       setPets(data);
     } catch (err) {
-      setError('Failed to load pets. Make sure the API is running on localhost:8080');
+      setError('No se pudieron cargar las mascotas. Intenta de nuevo en un momento.');
       console.error(err);
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ export default function PetsPage() {
       setIsDeleteModalOpen(false);
       setDeletingId(null);
     } catch (err) {
-      setError('Failed to delete pet');
+      setError('No se pudo eliminar la mascota');
       console.error(err);
     }
   };
@@ -97,7 +97,7 @@ export default function PetsPage() {
       setIsModalOpen(false);
       setEditingPet(null);
     } catch (err) {
-      setError(editingPet ? 'Failed to update pet' : 'Failed to create pet');
+      setError(editingPet ? 'No se pudo actualizar la mascota' : 'No se pudo crear la mascota');
       console.error(err);
     }
   };
@@ -112,21 +112,21 @@ export default function PetsPage() {
 
   return (
     <AppShell
-      title="Pets"
-      subtitle="Pet Management"
+      title="Mascotas"
+      subtitle="Gestión de mascotas"
       above={
         <Link
           href="/home"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full text-sm font-semibold text-gray-600 hover:text-ink"
         >
           <ArrowLeftIcon className="size-4" aria-hidden="true" />
-          <span className="sr-only">Back</span>
+          <span className="sr-only">Volver</span>
         </Link>
       }
       actions={
         <Button onClick={handleCreate}>
           <PlusIcon />
-          Add Pet
+          Agregar mascota
         </Button>
       }
     >
@@ -153,7 +153,7 @@ export default function PetsPage() {
           setIsModalOpen(false);
           setEditingPet(null);
         }}
-        title={editingPet ? 'Edit Pet' : 'Add New Pet'}
+        title={editingPet ? 'Editar mascota' : 'Agregar mascota'}
       >
         <PetForm
           pet={editingPet}
@@ -172,11 +172,11 @@ export default function PetsPage() {
           setIsDeleteModalOpen(false);
           setDeletingId(null);
         }}
-        title="Confirm Delete"
+        title="Confirmar eliminación"
       >
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Are you sure you want to delete this pet? This action cannot be undone.
+            ¿Seguro que quieres eliminar esta mascota? Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-2">
             <Button
@@ -186,10 +186,10 @@ export default function PetsPage() {
                 setDeletingId(null);
               }}
             >
-              Cancel
+              Cancelar
             </Button>
             <Button variant="destructive" onClick={confirmDelete}>
-              Delete
+              Eliminar
             </Button>
           </div>
         </div>

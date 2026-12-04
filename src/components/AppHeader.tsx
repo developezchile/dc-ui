@@ -30,7 +30,7 @@ export default function AppHeader({ user }: { user: AuthUser }) {
           <span className="truncate">{SITE_NAME}</span>
         </Link>
 
-        <nav aria-label="Areas" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto sm:flex-1">
+        <nav aria-label="Secciones" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto sm:flex-1">
           {items.length > 1 &&
             items.map((item) => {
               const active = isNavItemActive(item.href, pathname);

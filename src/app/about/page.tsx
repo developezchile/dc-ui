@@ -30,25 +30,25 @@ const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")";
 
 const MARQUEE_ITEMS = [
-  { word: 'pet owners', color: BRAND[400] },
-  { word: 'sitters', color: SAGE[400] },
-  { word: 'happy dogs', color: BRAND[300] },
-  { word: 'calm cats', color: SAGE[300] },
-  { word: 'fair payouts', color: BRAND[500] },
+  { word: 'dueños de mascota', color: BRAND[400] },
+  { word: 'cuidadores', color: SAGE[400] },
+  { word: 'perros felices', color: BRAND[300] },
+  { word: 'gatos tranquilos', color: SAGE[300] },
+  { word: 'pagos justos', color: BRAND[500] },
 ];
 
 const VALUES = [
   {
-    title: 'Trust first',
-    body: 'Every sitting is tracked from request to completion, so both sides always know where things stand.',
+    title: 'Confianza ante todo',
+    body: 'Cada cuidado se sigue desde la solicitud hasta que termina, así ambas partes siempre saben en qué va.',
   },
   {
-    title: 'Care, not chores',
-    body: 'Sitters manage their schedule from one dashboard and focus on the animals, not the admin.',
+    title: 'Cuidar, no hacer trámites',
+    body: 'Los cuidadores manejan su agenda desde un solo panel y se enfocan en los animales, no en el papeleo.',
   },
   {
-    title: 'Fair pay, fast',
-    body: 'Owners pay once the job is done — by card or bank transfer — and the sitter’s share is settled automatically.',
+    title: 'Pago justo y rápido',
+    body: 'Los dueños pagan al reservar con Mercado Pago, con el precio final a la vista, y el cuidador recibe su pago cuando termina el cuidado.',
   },
 ];
 
@@ -167,7 +167,7 @@ export default function AboutPage() {
             scrollTrigger: { trigger: '.philo-section', start: 'top 70%', end: 'bottom 30%', scrub: true },
           }
         );
-        const keywords = ['trusted', 'paid', 'automatically'];
+        const keywords = ['confianza', 'pago', 'completo'];
         philo.words.forEach((w) => {
           if (keywords.includes(w.textContent?.toLowerCase().replace(/[.,]/g, '') ?? '')) {
             ScrollTrigger.create({
@@ -235,7 +235,7 @@ export default function AboutPage() {
     <div ref={root} className="flex min-h-dvh flex-col overflow-x-hidden bg-background">
       <PublicHeader>
         <ButtonLink variant="ghost" size="sm" href="/">
-          Home
+          Inicio
         </ButtonLink>
       </PublicHeader>
 
@@ -263,17 +263,17 @@ export default function AboutPage() {
 
         <div className="relative z-[1] max-w-6xl mx-auto px-4 pt-24 pb-20 text-center">
           <h1 className="about-title font-display text-5xl sm:text-7xl font-extrabold tracking-[-0.035em] text-ink">
-            Two tails, one promise.
+            Dos colas, una promesa.
           </h1>
           <p className="about-sub mt-6 text-lg leading-relaxed text-gray-700 max-w-2xl mx-auto">
-            Dos Colas is the pet-sitting marketplace where care gets scheduled, completed, and paid — without the
-            awkward parts.
+            Dos Colas es el marketplace de cuidado de mascotas donde el cuidado se agenda, se completa y se paga, sin
+            las partes incómodas.
           </p>
 
           {/* Vertical word marquee */}
           <div className="mt-14 flex items-center justify-center gap-3">
             <span className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink whitespace-nowrap leading-none">
-              Built for
+              Hecho para
             </span>
             <div
               className="relative overflow-hidden"
@@ -313,9 +313,9 @@ export default function AboutPage() {
         />
         <div className="relative z-[1] max-w-3xl mx-auto px-4">
           <p className="philo-text font-display text-2xl sm:text-4xl font-semibold leading-snug tracking-[-0.01em] text-ink text-center [&_*]:transition-colors [&_*]:duration-500">
-            Leaving your pet with someone should never feel like a leap of faith. Every sitting on Dos Colas is
-            requested, accepted, and completed by a trusted sitter — and the moment the job is done, they get paid
-            automatically.
+            Dejar a tu mascota con alguien nunca debería sentirse como un salto al vacío. Cada cuidado en Dos Colas
+            se solicita, se acepta y lo completa un cuidador de confianza, y cuando termina, recibe su pago
+            completo.
           </p>
         </div>
       </section>
@@ -341,8 +341,8 @@ export default function AboutPage() {
       <section className="relative overflow-hidden py-24">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
-            <p className="eyebrow">Visual playground</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink">Move your cursor</h2>
+            <p className="eyebrow">Zona de juego visual</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink">Mueve el cursor</h2>
           </div>
 
           <div className="relative w-full" style={{ height: '72vh', minHeight: 540 }}>
@@ -367,7 +367,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-<PublicFooter>© {new Date().getFullYear()} Dos Colas. Pet sitting made simple.</PublicFooter>
+<PublicFooter>© {new Date().getFullYear()} Dos Colas. Cuidado de mascotas, simple.</PublicFooter>
     </div>
   );
 }

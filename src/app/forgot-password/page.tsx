@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
       // response is identical either way so this can't be used to enumerate accounts.
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : 'Algo salió mal');
     } finally {
       setLoading(false);
     }
@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
       <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
         <CardHeader>
           <CardTitle className="text-2xl">Dos Colas</CardTitle>
-          <CardDescription>Reset your password</CardDescription>
+          <CardDescription>Restablecer contraseña</CardDescription>
         </CardHeader>
         <CardContent>
           {submitted ? (
@@ -46,12 +46,12 @@ export default function ForgotPasswordPage() {
               <Alert variant="success">
                 <MailCheckIcon />
                 <AlertDescription>
-                  If that email exists, we sent a link to reset your password. Check your inbox.
+                  Si ese correo existe, te enviamos un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada.
                 </AlertDescription>
               </Alert>
               <p className="text-center text-sm">
                 <Link href="/login" className="font-semibold text-primary hover:underline">
-                  Back to login
+                  Volver a iniciar sesión
                 </Link>
               </p>
             </div>
@@ -64,23 +64,23 @@ export default function ForgotPasswordPage() {
               )}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <FormField
-                  label="Email"
+                  label="Correo"
                   name="email"
                   type="email"
                   value={email}
                   onChange={setEmail}
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="tu@correo.cl"
                   required
                 />
                 <Button type="submit" disabled={loading} className="w-full">
                   {loading && <Spinner />}
-                  {loading ? 'Sending...' : 'Send reset link'}
+                  {loading ? 'Enviando...' : 'Enviar enlace'}
                 </Button>
               </form>
               <p className="mt-6 text-center text-sm">
                 <Link href="/login" className="font-semibold text-primary hover:underline">
-                  Back to login
+                  Volver a iniciar sesión
                 </Link>
               </p>
             </>

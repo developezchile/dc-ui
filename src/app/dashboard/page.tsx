@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { PetCareAssignment, petCareApi, takeCareApi, bankAccountApi, payoutApi, SitterBankAccount, Payout } from '@/lib/api';
-import ActivePetCareCard from '@/components/ActivePetCareCard';
+import ActivePetCareCard, { ASSIGNMENT_STATUS_LABEL } from '@/components/ActivePetCareCard';
 import FindPetsModal from '@/components/FindPetsModal';
 import BankAccountForm from '@/components/BankAccountForm';
 import PayoutList from '@/components/PayoutList';
@@ -77,10 +77,10 @@ export default function DashboardPage() {
     const notyf = new Notyf({ duration: 3000, position: { x: 'center', y: 'center' } });
     try {
       await takeCareApi.complete(id);
-      notyf.success('Assignment completed!');
+      notyf.success('¡Cuidado terminado!');
       void loadAssignments();
     } catch (error) {
-      notyf.error(error instanceof Error ? error.message : 'Failed to complete assignment');
+      notyf.error(error instanceof Error ? error.message : 'No se pudo terminar el cuidado');
     }
   }, [loadAssignments]);
 
@@ -98,13 +98,13 @@ export default function DashboardPage() {
 
   return (
     <AppShell
-      title="Sitter Dashboard"
-      subtitle={user ? `Welcome back, ${user.username}!` : 'Manage your pet care assignments'}
+      title="Panel del cuidador"
+      subtitle={user ? `¡Hola de nuevo, ${user.username}!` : 'Administra tus cuidados'}
       actions={
         <Button
           variant="outline"
           size="icon"
-          aria-label="Find Pets to Care For"
+          aria-label="Buscar mascotas"
           onClick={() => setIsFindPetsModalOpen(true)}
         >
           <PawPrint className="size-5" />
@@ -112,14 +112,14 @@ export default function DashboardPage() {
       }
     >
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
-        <StatCard label="Waiting Approval" value={waitingApprovalCount} tone={waitingApprovalCount > 0 ? 'alert' : 'default'} />
-        <StatCard label="Active Assignments" value={activeCount} />
-        <StatCard label="Upcoming" value={upcomingCount} />
-        <StatCard label="Total Completed" value={assignments.filter(a => a.status === 'COMPLETED').length} />
-        <StatCard label="Paid" value={assignments.filter(a => a.status === 'PAID').length} />
+        <StatCard label="Esperando aprobación" value={waitingApprovalCount} tone={waitingApprovalCount > 0 ? 'alert' : 'default'} />
+        <StatCard label="Cuidados activos" value={activeCount} />
+        <StatCard label="Próximos" value={upcomingCount} />
+        <StatCard label="Terminados" value={assignments.filter(a => a.status === 'COMPLETED').length} />
+        <StatCard label="Pagados" value={assignments.filter(a => a.status === 'PAID').length} />
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-1.5" role="group" aria-label="Filter assignments">
+      <div className="mb-6 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar cuidados">
         {(['ALL', 'WAITING_APPROVAL', 'ACTIVE', 'UPCOMING', 'COMPLETED', 'PAID'] as const).map((status) => (
           <button
             key={status}
@@ -133,7 +133,7 @@ export default function DashboardPage() {
                 : 'border-transparent text-gray-700 hover:border-line hover:bg-card hover:text-ink'
             )}
           >
-            {status}
+            {status === 'ALL' ? 'Todos' : ASSIGNMENT_STATUS_LABEL[status]}
           </button>
         ))}
       </div>
@@ -146,11 +146,11 @@ export default function DashboardPage() {
         <Card className="items-center p-12 text-center">
           <p className="mb-4 text-muted-foreground">
             {filter === 'ALL'
-              ? "You don't have any pet care assignments yet."
-              : `No ${filter} assignments found.`}
+              ? 'Todavía no tienes cuidados.'
+              : `No hay cuidados con estado «${ASSIGNMENT_STATUS_LABEL[filter]}».`}
           </p>
           <Button onClick={() => setIsFindPetsModalOpen(true)}>
-            Find Pets to Care For
+            Buscar mascotas
           </Button>
         </Card>
       ) : (
@@ -167,10 +167,10 @@ export default function DashboardPage() {
 
       <section className="mt-12">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-ink">Payouts</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">Pagos</h2>
           {bankAccount && !editingBankAccount && (
             <Button variant="link" onClick={() => setEditingBankAccount(true)}>
-              Edit bank account
+              Editar cuenta bancaria
             </Button>
           )}
         </div>
@@ -180,7 +180,7 @@ export default function DashboardPage() {
         {bankAccount && !editingBankAccount ? (
           <Card className="mb-6 px-4 py-3 text-sm">
             <p>
-              <span className="text-muted-foreground">Bank account: </span>
+              <span className="text-muted-foreground">Cuenta bancaria: </span>
               <span className="font-semibold text-ink">
                 {bankAccount.bankName ?? bankAccount.bankCode} — {bankAccount.accountNumberMasked}
               </span>

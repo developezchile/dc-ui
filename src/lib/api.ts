@@ -40,7 +40,7 @@ export const authApi = {
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Invalid credentials');
+      throw new Error(error.message || 'Credenciales inválidas');
     }
     return response.json();
   },
@@ -53,7 +53,7 @@ export const authApi = {
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Registration failed');
+      throw new Error(error.message || 'No se pudo crear la cuenta');
     }
     return response.json();
   },
@@ -65,7 +65,7 @@ export const authApi = {
       body: JSON.stringify({ token }),
     });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'Verification failed');
+    if (!response.ok) throw new Error(body.message || 'No se pudo verificar el correo');
     return body;
   },
 
@@ -76,7 +76,7 @@ export const authApi = {
       body: JSON.stringify({ email }),
     });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'Could not resend verification email');
+    if (!response.ok) throw new Error(body.message || 'No se pudo reenviar el correo de verificación');
     return body;
   },
 
@@ -87,7 +87,7 @@ export const authApi = {
       body: JSON.stringify({ email }),
     });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'Could not process request');
+    if (!response.ok) throw new Error(body.message || 'No se pudo procesar la solicitud');
     return body;
   },
 
@@ -98,7 +98,7 @@ export const authApi = {
       body: JSON.stringify({ token, newPassword }),
     });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'Could not reset password');
+    if (!response.ok) throw new Error(body.message || 'No se pudo restablecer la contraseña');
     return body;
   },
 
@@ -156,8 +156,8 @@ export const userApi = {
     const response = await fetch(`${API_BASE_URL}/users`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to fetch users');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudieron cargar los usuarios');
     return response.json();
   },
 
@@ -166,8 +166,8 @@ export const userApi = {
     const response = await fetch(`${API_BASE_URL}/users/${id}`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to fetch user');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudo cargar el usuario');
     return response.json();
   },
 
@@ -178,8 +178,8 @@ export const userApi = {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify(user),
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to create user');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudo crear el usuario');
     return response.json();
   },
 
@@ -190,8 +190,8 @@ export const userApi = {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify(user),
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to update user');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudo actualizar el usuario');
     return response.json();
   },
 
@@ -201,8 +201,8 @@ export const userApi = {
       method: 'DELETE',
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to delete user');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudo eliminar el usuario');
   },
 };
 
@@ -240,7 +240,7 @@ export const petCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
     if (!response.ok) return [];
     return response.json();
@@ -255,9 +255,9 @@ export const petCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to fetch active assignments');
+    if (!response.ok) throw new Error('No se pudieron cargar los cuidados activos');
     return response.json();
   },
 
@@ -273,9 +273,9 @@ export const petCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to create take care request');
+    if (!response.ok) throw new Error('No se pudo crear la solicitud de cuidado');
   },
 };
 
@@ -288,15 +288,15 @@ export const petApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to fetch pets');
+    if (!response.ok) throw new Error('No se pudieron cargar las mascotas');
     return response.json();
   },
 
   async getById(id: number): Promise<Pet> {
     const response = await fetch(`${API_BASE_URL}/pets/${id}`);
-    if (!response.ok) throw new Error('Failed to fetch pet');
+    if (!response.ok) throw new Error('No se pudo cargar la mascota');
     return response.json();
   },
 
@@ -308,9 +308,9 @@ export const petApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to fetch pets by owner');
+    if (!response.ok) throw new Error('No se pudieron cargar las mascotas del dueño');
     return response.json();
   },
 
@@ -325,9 +325,9 @@ export const petApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to create pet');
+    if (!response.ok) throw new Error('No se pudo crear la mascota');
     return response.json();
   },
 
@@ -342,9 +342,9 @@ export const petApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to update pet');
+    if (!response.ok) throw new Error('No se pudo actualizar la mascota');
     return response.json();
   },
 
@@ -352,7 +352,7 @@ export const petApi = {
     const response = await fetch(`${API_BASE_URL}/pets/${id}`, {
       method: 'DELETE',
     });
-    if (!response.ok) throw new Error('Failed to delete pet');
+    if (!response.ok) throw new Error('No se pudo eliminar la mascota');
   },
 
   async updateStatus(id: number, status: string): Promise<Pet> {
@@ -365,9 +365,9 @@ export const petApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to update pet status');
+    if (!response.ok) throw new Error('No se pudo actualizar el estado de la mascota');
     return response.json();
   },
 };
@@ -395,9 +395,9 @@ export const petsToCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to fetch pets to care');
+    if (!response.ok) throw new Error('No se pudieron cargar las mascotas por cuidar');
     return response.json();
   },
 
@@ -410,7 +410,7 @@ export const petsToCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
     if (!response.ok) return [];
     const data = await response.json();
@@ -442,9 +442,9 @@ export const petsToCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
-    if (!response.ok) throw new Error('Failed to fetch pet to care');
+    if (!response.ok) throw new Error('No se pudo cargar la mascota por cuidar');
     return response.json();
   },
 
@@ -467,10 +467,10 @@ export const petsToCareApi = {
     });
     if (response.status === 401) {
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      throw new Error('No autorizado');
     }
     if (!response.ok) {
-      throw new Error('Failed to apply to sit');
+      throw new Error('No se pudo postular al cuidado');
     }
   },
 };
@@ -500,8 +500,8 @@ export const takeCareApi = {
     const response = await fetch(`${API_BASE_URL}/take-care/pet/${petId}`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to fetch take cares');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudieron cargar los cuidados');
     return response.json();
   },
 
@@ -511,10 +511,10 @@ export const takeCareApi = {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Failed to complete assignment');
+      throw new Error(error.message || 'No se pudo completar el cuidado');
     }
     return response.json();
   },
@@ -561,10 +561,10 @@ export const paymentApi = {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify(data),
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Failed to create payment');
+      throw new Error(error.message || 'No se pudo crear el pago');
     }
     return response.json();
   },
@@ -574,8 +574,8 @@ export const paymentApi = {
     const response = await fetch(`${API_BASE_URL}/payments/user/${userId}`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to fetch payments');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudieron cargar los pagos');
     return response.json();
   },
 
@@ -586,8 +586,8 @@ export const paymentApi = {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to sync payment');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudo sincronizar el pago');
     return response.json();
   },
 };
@@ -637,9 +637,9 @@ export const bankAccountApi = {
     const response = await fetch(`${API_BASE_URL}/sitters/me/bank-account`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error('Failed to fetch bank account');
+    if (!response.ok) throw new Error('No se pudo cargar la cuenta bancaria');
     return response.json();
   },
 
@@ -650,10 +650,10 @@ export const bankAccountApi = {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify(data),
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Failed to save bank account');
+      throw new Error(error.message || 'No se pudo guardar la cuenta bancaria');
     }
     return response.json();
   },
@@ -665,8 +665,8 @@ export const payoutApi = {
     const response = await fetch(`${API_BASE_URL}/payouts/me`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
-    if (response.status === 401) { window.location.href = '/login'; throw new Error('Unauthorized'); }
-    if (!response.ok) throw new Error('Failed to fetch payouts');
+    if (response.status === 401) { window.location.href = '/login'; throw new Error('No autorizado'); }
+    if (!response.ok) throw new Error('No se pudieron cargar los pagos al cuidador');
     return response.json();
   },
 };
@@ -721,12 +721,12 @@ async function adminFetch(path: string, init: RequestInit = {}): Promise<Respons
   });
   if (response.status === 401) {
     window.location.href = '/admin/login';
-    throw new Error('Unauthorized');
+    throw new Error('No autorizado');
   }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     const fieldErrors = error.errors ? Object.values(error.errors).join(', ') : null;
-    throw new Error(fieldErrors || error.message || `Request failed (${response.status})`);
+    throw new Error(fieldErrors || error.message || `La solicitud falló (${response.status})`);
   }
   return response;
 }

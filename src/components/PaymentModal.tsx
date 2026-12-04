@@ -5,6 +5,7 @@ import { TakeCare, paymentApi } from '@/lib/api';
 import Spinner from '@/components/Spinner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { formatCLP } from '@/lib/sitters';
 
 // display only — keep in sync with PLATFORM_FEE_PERCENTAGE in AppConfig (dc-api-v2)
 const PLATFORM_FEE_PERCENTAGE = 0.10;
@@ -34,14 +35,14 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
         takeCareId: takeCare.id,
         amount: takeCare.totalAmount,
         currency: 'CLP',
-        description: `Pet care for ${takeCare.petName} (${takeCare.startDate} → ${takeCare.endDate})`,
+        description: `Cuidado de ${takeCare.petName} (${takeCare.startDate} → ${takeCare.endDate})`,
       });
       if (!payment.redirectUrl) {
         throw new Error('No se pudo abrir el pago');
       }
       window.location.href = payment.redirectUrl;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start payment');
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar el pago');
       setLoading(false);
     }
   };
@@ -56,23 +57,23 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
   return (
     <div className="space-y-4">
       <div className="space-y-2 rounded-card border border-line bg-cream p-4">
-        {row('Pet', takeCare.petName)}
-        {row('Sitter', takeCare.sitterName)}
-        {row('Dates', <>{takeCare.startDate} → {takeCare.endDate}</>)}
+        {row('Mascota', takeCare.petName)}
+        {row('Cuidador', takeCare.sitterName)}
+        {row('Fechas', <>{takeCare.startDate} → {takeCare.endDate}</>)}
         <div className="space-y-2 border-t border-line pt-2">
-          {row('Service cost', <>${takeCare.totalAmount}</>)}
-          {row('Platform fee (10%)', <>${platformFeeAmount}</>)}
+          {row('Costo del servicio', formatCLP(takeCare.totalAmount))}
+          {row('Comisión de la plataforma (10%)', formatCLP(platformFeeAmount))}
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-2">
-          <span className="font-semibold text-ink">Total to pay</span>
+          <span className="font-semibold text-ink">Total a pagar</span>
           <span className="font-display text-xl font-bold text-primary">
-            ${totalWithFee} CLP
+            {formatCLP(totalWithFee)}
           </span>
         </div>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        You&apos;ll be redirected to Mercado Pago to pay with a card or your Mercado Pago balance.
+        Te llevaremos a Mercado Pago para que pagues con tarjeta o con tu saldo de Mercado Pago.
       </p>
 
       {error && (
@@ -83,11 +84,11 @@ export default function PaymentModal({ takeCare, userId, onClose }: PaymentModal
 
       <div className="flex justify-end gap-2 pt-2">
         <Button variant="outline" onClick={onClose} disabled={loading}>
-          Cancel
+          Cancelar
         </Button>
         <Button onClick={handlePay} disabled={loading}>
           {loading && <Spinner />}
-          {loading ? 'Redirecting…' : 'Pay with Mercado Pago'}
+          {loading ? 'Redirigiendo…' : 'Pagar con Mercado Pago'}
         </Button>
       </div>
     </div>

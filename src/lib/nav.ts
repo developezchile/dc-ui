@@ -5,11 +5,11 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; role: Rol
 
 /** The top bar's tabs: one per area, shown to the roles that can open it. */
 const NAV_ITEMS: NavItem[] = [
-  { href: "/home", label: "My pets", icon: HomeIcon, role: "OWNER" },
+  { href: "/home", label: "Mis mascotas", icon: HomeIcon, role: "OWNER" },
   { href: "/cuidadores", label: "Buscar cuidadores", icon: SearchIcon, role: "OWNER" },
   { href: "/reservas", label: "Reservas", icon: CalendarCheckIcon, role: "OWNER" },
   { href: "/reservas", label: "Reservas", icon: CalendarCheckIcon, role: "SITTER" },
-  { href: "/dashboard", label: "Sitter dashboard", icon: LayoutDashboardIcon, role: "SITTER" },
+  { href: "/dashboard", label: "Panel del cuidador", icon: LayoutDashboardIcon, role: "SITTER" },
   { href: "/cuidador/perfil", label: "Mi perfil público", icon: UserRoundIcon, role: "SITTER" },
   { href: "/admin", label: "Admin", icon: ShieldIcon, role: "ADMIN" },
 ];

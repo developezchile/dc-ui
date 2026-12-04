@@ -28,15 +28,15 @@ function ResetPasswordContent() {
     setError(null);
 
     if (!token) {
-      setError('Missing reset token.');
+      setError('Falta el token para restablecer la contraseña.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Las contraseñas no coinciden');
       return;
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
 
@@ -44,10 +44,10 @@ function ResetPasswordContent() {
     try {
       await authApi.resetPassword(token, password);
       const notyf = new Notyf({ duration: 3000, position: { x: 'center', y: 'center' } });
-      notyf.success('Password updated. Sign in with your new password.');
+      notyf.success('Contraseña actualizada. Inicia sesión con tu nueva contraseña.');
       router.push('/login');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not reset password');
+      setError(err instanceof Error ? err.message : 'No pudimos restablecer la contraseña');
     } finally {
       setLoading(false);
     }
@@ -62,11 +62,11 @@ function ResetPasswordContent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert variant="destructive">
-              <AlertDescription>This reset link is missing its token.</AlertDescription>
+              <AlertDescription>A este enlace le falta el token.</AlertDescription>
             </Alert>
             <p className="text-center text-sm">
               <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
-                Request a new link
+                Pedir un enlace nuevo
               </Link>
             </p>
           </CardContent>
@@ -80,7 +80,7 @@ function ResetPasswordContent() {
       <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
         <CardHeader>
           <CardTitle className="text-2xl">Dos Colas</CardTitle>
-          <CardDescription>Choose a new password</CardDescription>
+          <CardDescription>Elige una nueva contraseña</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -91,28 +91,28 @@ function ResetPasswordContent() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormField
-              label="New password"
+              label="Nueva contraseña"
               name="password"
               type="password"
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder="Min 6 characters"
+              placeholder="Mínimo 6 caracteres"
               required
             />
             <FormField
-              label="Confirm new password"
+              label="Repite la nueva contraseña"
               name="confirmPassword"
               type="password"
               value={confirmPassword}
               onChange={setConfirmPassword}
               autoComplete="new-password"
-              placeholder="Repeat password"
+              placeholder="Repite tu contraseña"
               required
             />
             <Button type="submit" disabled={loading} className="w-full">
               {loading && <Spinner />}
-              {loading ? 'Updating...' : 'Update password'}
+              {loading ? 'Actualizando...' : 'Actualizar contraseña'}
             </Button>
           </form>
         </CardContent>

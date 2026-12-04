@@ -25,7 +25,7 @@ export default function FindPetsModal({ isOpen, onClose, onAssigned }: FindPetsM
       const data = await petsToCareApi.getAvailable();
       setpetsToCare(data);
     } catch (err) {
-      setError('Failed to load pets looking for sitter');
+      setError('No se pudieron cargar las mascotas que buscan cuidador');
       console.error(err);
     } finally {
       setLoading(false);
@@ -42,7 +42,7 @@ export default function FindPetsModal({ isOpen, onClose, onAssigned }: FindPetsM
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
         <DialogHeader className="border-b border-line px-6 py-5">
-          <DialogTitle>Find a Pet to Sit</DialogTitle>
+          <DialogTitle>Buscar mascotas</DialogTitle>
         </DialogHeader>
         <div className="overflow-y-auto p-6">
           {error && (
@@ -57,7 +57,7 @@ export default function FindPetsModal({ isOpen, onClose, onAssigned }: FindPetsM
             </div>
           ) : petsToCare.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">
-              No pets looking for sitters at the moment.
+              No hay mascotas buscando cuidador por ahora.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

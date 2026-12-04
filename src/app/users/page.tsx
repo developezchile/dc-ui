@@ -39,7 +39,7 @@ export default function UsersPage() {
       const data = await userApi.getAll();
       setUsers(data);
     } catch (err) {
-      setError('Failed to load users. Make sure the API is running on localhost:8080');
+      setError('No se pudieron cargar los usuarios. Intenta de nuevo en un momento.');
       console.error(err);
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ export default function UsersPage() {
       setIsDeleteModalOpen(false);
       setDeletingId(null);
     } catch (err) {
-      setError('Failed to delete user');
+      setError('No se pudo eliminar el usuario');
       console.error(err);
     }
   };
@@ -91,7 +91,7 @@ export default function UsersPage() {
       setIsModalOpen(false);
       setEditingUser(null);
     } catch (err) {
-      setError(editingUser ? 'Failed to update user' : 'Failed to create user');
+      setError(editingUser ? 'No se pudo actualizar el usuario' : 'No se pudo crear el usuario');
       console.error(err);
     }
   };
@@ -106,21 +106,21 @@ export default function UsersPage() {
 
   return (
     <AppShell
-      title="Users"
-      subtitle="User Management"
+      title="Usuarios"
+      subtitle="Gestión de usuarios"
       above={
         <Link
           href="/home"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full text-sm font-semibold text-gray-600 hover:text-ink"
         >
           <ArrowLeftIcon className="size-4" aria-hidden="true" />
-          <span className="sr-only">Back</span>
+          <span className="sr-only">Volver</span>
         </Link>
       }
       actions={
         <Button onClick={handleCreate}>
           <PlusIcon />
-          Add User
+          Agregar usuario
         </Button>
       }
     >
@@ -146,7 +146,7 @@ export default function UsersPage() {
           setIsModalOpen(false);
           setEditingUser(null);
         }}
-        title={editingUser ? 'Edit User' : 'Add New User'}
+        title={editingUser ? 'Editar usuario' : 'Agregar usuario'}
       >
         <UserForm
           user={editingUser}
@@ -164,11 +164,11 @@ export default function UsersPage() {
           setIsDeleteModalOpen(false);
           setDeletingId(null);
         }}
-        title="Confirm Delete"
+        title="Confirmar eliminación"
       >
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Are you sure you want to delete this user? This action cannot be undone.
+            ¿Seguro que quieres eliminar este usuario? Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-2">
             <Button
@@ -178,10 +178,10 @@ export default function UsersPage() {
                 setDeletingId(null);
               }}
             >
-              Cancel
+              Cancelar
             </Button>
             <Button variant="destructive" onClick={confirmDelete}>
-              Delete
+              Eliminar
             </Button>
           </div>
         </div>

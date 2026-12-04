@@ -40,12 +40,12 @@ function RegisterForm() {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Las contraseñas no coinciden');
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
 
@@ -53,18 +53,18 @@ function RegisterForm() {
 
     try {
       if (roles.length === 0) {
-        setError('Please select at least one role');
+        setError('Elige al menos un rol');
         setLoading(false);
         return;
       }
       const auth = await authApi.register({ username, email, password, roles });
       login(auth);
       const notyf = new Notyf({ duration: 5000, position: { x: 'center', y: 'center' } });
-      notyf.success('Account created. Check your email to verify it before your next login.');
+      notyf.success('Cuenta creada. Revisa tu correo para verificarla antes de volver a iniciar sesión.');
       const isOnlyOwner = auth.roles.includes('OWNER') && !auth.roles.includes('SITTER');
       router.push(isOnlyOwner ? '/home' : auth.roles.includes('SITTER') && asSitter ? '/cuidador/perfil' : '/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed');
+      setError(err instanceof Error ? err.message : 'No pudimos crear tu cuenta');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ function RegisterForm() {
       <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
         <CardHeader>
           <CardTitle className="text-2xl">Dos Colas</CardTitle>
-          <CardDescription>Create your account</CardDescription>
+          <CardDescription>Crea tu cuenta</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -94,42 +94,42 @@ function RegisterForm() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormField
-              label="Username"
+              label="Nombre de usuario"
               name="username"
               value={username}
               onChange={setUsername}
               autoComplete="username"
-              placeholder="Your username"
+              placeholder="Tu nombre de usuario"
               required
             />
             <FormField
-              label="Email"
+              label="Correo"
               name="email"
               type="email"
               value={email}
               onChange={setEmail}
               autoComplete="email"
-              placeholder="your@email.com"
+              placeholder="tu@correo.cl"
               required
             />
             <FormField
-              label="Password"
+              label="Contraseña"
               name="password"
               type="password"
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder="Min 6 characters"
+              placeholder="Mínimo 6 caracteres"
               required
             />
             <FormField
-              label="Confirm Password"
+              label="Repite la contraseña"
               name="confirmPassword"
               type="password"
               value={confirmPassword}
               onChange={setConfirmPassword}
               autoComplete="new-password"
-              placeholder="Repeat password"
+              placeholder="Repite tu contraseña"
               required
             />
 
@@ -137,8 +137,8 @@ function RegisterForm() {
               <legend className="mb-1.5 text-sm font-medium text-ink">Roles</legend>
               <div className="flex flex-wrap gap-3">
                 {([
-                  ['OWNER', 'Pet Owner'],
-                  ['SITTER', 'Pet Sitter'],
+                  ['OWNER', 'Dueño de mascota'],
+                  ['SITTER', 'Cuidador'],
                 ] as const).map(([role, label]) => (
                   <Label
                     key={role}
@@ -156,13 +156,13 @@ function RegisterForm() {
 
             <Button type="submit" disabled={loading} className="w-full">
               {loading && <Spinner />}
-              {loading ? 'Creating account...' : 'Sign up'}
+              {loading ? 'Creando cuenta...' : 'Crear cuenta'}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
+            ¿Ya tienes cuenta?{' '}
+            <Link href="/login" className="font-semibold text-primary hover:underline">Iniciar sesión</Link>
           </p>
         </CardContent>
       </Card>

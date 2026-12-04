@@ -7,6 +7,7 @@ import { CalendarIcon, MapPinIcon } from 'lucide-react';
 import Spinner from '@/components/Spinner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { formatCLP } from '@/lib/sitters';
 
 
 interface SitterRequestProps {
@@ -37,7 +38,7 @@ export default function SitterRequestCard({ pet, onSuccess }: SitterRequestProps
           y: 'center',
         }
       });
-      notyf.success('Application submitted successfully!');
+      notyf.success('¡Postulación enviada!');
       onSuccess?.();
     } catch (error) {
         const notyf = new Notyf({
@@ -47,7 +48,7 @@ export default function SitterRequestCard({ pet, onSuccess }: SitterRequestProps
           y: 'center',
         }
       });
-      notyf.error('Failed to apply to sit');
+      notyf.error('No se pudo enviar la postulación');
     } finally {
       setIsApplying(false);
     }
@@ -74,28 +75,28 @@ export default function SitterRequestCard({ pet, onSuccess }: SitterRequestProps
           {initials}
         </div>
         <div className="min-w-0">
-          <p className="eyebrow">Owner</p>
+          <p className="eyebrow">Dueño</p>
           <p className="truncate font-semibold text-ink">{ownerName}</p>
         </div>
       </div>
 
       {/* Pet Info Section */}
       <div className="border-b border-line pb-4">
-        <p className="eyebrow mb-1">Pet Name</p>
+        <p className="eyebrow mb-1">Mascota</p>
         <p className="font-display text-lg font-semibold text-ink">{petName}</p>
       </div>
 
       {/* Pet Details Grid */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <p className="eyebrow mb-1">Location</p>
+          <p className="eyebrow mb-1">Ubicación</p>
           <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
             <MapPinIcon className="size-3.5 text-ink-muted" aria-hidden="true" />
             {location}
           </p>
         </div>
         <div>
-          <p className="eyebrow mb-1">Date Range</p>
+          <p className="eyebrow mb-1">Fechas</p>
           <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
             <CalendarIcon className="size-3.5 text-ink-muted" aria-hidden="true" />
             {dateRange}
@@ -105,26 +106,26 @@ export default function SitterRequestCard({ pet, onSuccess }: SitterRequestProps
 
       {/* Description */}
       <div>
-        <p className="eyebrow mb-1">Notes</p>
+        <p className="eyebrow mb-1">Notas</p>
         <p className="line-clamp-3 text-sm text-gray-700">{notes}</p>
       </div>
 
       {/* Rate & Action */}
       <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
         <div>
-          <p className="eyebrow mb-1">Rate</p>
+          <p className="eyebrow mb-1">Tarifa diaria</p>
           <p className="text-ink">
-            <span className="font-display text-2xl font-semibold tabular-nums">${dailyRate}</span>
-            <span className="text-sm text-muted-foreground">/day</span>
+            <span className="font-display text-2xl font-semibold tabular-nums">{formatCLP(dailyRate)}</span>
+            <span className="text-sm text-muted-foreground">/día</span>
           </p>
           <p className="flex items-baseline gap-1.5 text-ink">
-            <span className="text-sm text-muted-foreground">Total Amount</span>
-            <span className="font-display text-2xl font-semibold tabular-nums">${totalAmount}</span>
+            <span className="text-sm text-muted-foreground">Total</span>
+            <span className="font-display text-2xl font-semibold tabular-nums">{formatCLP(totalAmount)}</span>
           </p>
         </div>
         <Button onClick={handleApply} disabled={isApplying}>
           {isApplying && <Spinner />}
-          {isApplying ? 'Applying...' : 'Apply to Sit'}
+          {isApplying ? 'Postulando…' : 'Postular'}
         </Button>
       </div>
     </Card>

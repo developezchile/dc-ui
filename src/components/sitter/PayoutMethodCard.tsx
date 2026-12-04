@@ -14,13 +14,13 @@ const OPTIONS: { value: PayoutMethodType; title: string; text: string; icon: typ
   {
     value: 'MERCADOPAGO',
     title: 'Cuenta Mercado Pago (más rápido)',
-    text: 'Te llega al instante a tu cuenta Mercado Pago apenas termina el cuidado.',
+    text: 'Lo más rápido: te pagamos a tu cuenta Mercado Pago cuando termina el cuidado.',
     icon: ZapIcon,
   },
   {
     value: 'BANK_TRANSFER',
     title: 'Transferencia bancaria',
-    text: 'A la cuenta bancaria que registres abajo. Puede tardar hasta un día hábil.',
+    text: 'Te pagamos a la cuenta bancaria que registres abajo cuando termina el cuidado; puede tardar un día hábil más.',
     icon: LandmarkIcon,
   },
 ];

@@ -17,6 +17,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ButtonLink from '@/components/ui/button-link';
 import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatCLP } from '@/lib/sitters';
+
+const ROLE_LABEL: Record<string, string> = { OWNER: 'Dueño', SITTER: 'Cuidador', ADMIN: 'Admin' };
 
 export default function Home() {
   const router = useRouter();
@@ -60,7 +63,7 @@ export default function Home() {
       const pendingApproval = takeCareResults.flat().filter((tc: TakeCare) => tc.status === 'WAITING_APPROVAL');
       setActiveSittings(pendingApproval);
     } catch (err) {
-      setError('Failed to load pets. Make sure the API is running on localhost:8080');
+      setError('No se pudieron cargar las mascotas. Intenta de nuevo en un momento.');
       console.error(err);
     } finally {
       setLoading(false);
@@ -96,7 +99,7 @@ export default function Home() {
       setIsDeleteModalOpen(false);
       setDeletingId(null);
     } catch (err) {
-      setError('Failed to delete pet');
+      setError('No se pudo eliminar la mascota');
       console.error(err);
     }
   };
@@ -116,7 +119,7 @@ export default function Home() {
       setIsTakeCareModalOpen(false);
       setSelectedPetForCare(null);
     } catch (err) {
-      setError('Failed to create take care request');
+      setError('No se pudo crear la solicitud de cuidado');
       console.error(err);
     }
   };
@@ -134,7 +137,7 @@ export default function Home() {
       setIsModalOpen(false);
       setEditingPet(null);
     } catch (err) {
-      setModalError(editingPet ? 'Failed to update pet' : 'Failed to create pet');
+      setModalError(editingPet ? 'No se pudo actualizar la mascota' : 'No se pudo crear la mascota');
     }
   };
 
@@ -147,9 +150,9 @@ export default function Home() {
       title="Dos Colas"
       subtitle={
         !authLoading && user ? (
-          <>Hi, {user.username}. You are: {user.roles?.join(', ') || 'No roles'}</>
+          <>Hola, {user.username}. Tu rol: {user.roles?.map((r) => ROLE_LABEL[r] ?? r).join(', ') || 'Sin roles'}</>
         ) : (
-          'Pet Management System'
+          'Gestión de mascotas'
         )
       }
       actions={
@@ -157,13 +160,13 @@ export default function Home() {
           {user?.roles?.includes('SITTER') && (
             <ButtonLink href="/dashboard" variant="outline">
               <LayoutDashboardIcon />
-              Sitter Dashboard
+              Panel del cuidador
             </ButtonLink>
           )}
           {user?.roles?.includes('OWNER') && (
             <Button onClick={handleCreate}>
               <PlusIcon />
-              Add Pet
+              Agregar mascota
             </Button>
           )}
         </>
@@ -189,7 +192,7 @@ export default function Home() {
       {activeSittings.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 font-display text-xl font-semibold text-ink">
-            Sitter Applications — Approve &amp; Pay
+            Postulaciones de cuidadores: aprueba y paga
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {activeSittings.map((tc) => (
@@ -197,22 +200,22 @@ export default function Home() {
                 <CardHeader>
                   <CardTitle>{tc.petName}</CardTitle>
                   <CardAction>
-                    <Badge variant="warning">{tc.status.replace('_', ' ')}</Badge>
+                    <Badge variant="warning">{tc.status === 'WAITING_APPROVAL' ? 'Esperando aprobación' : tc.status.replace('_', ' ')}</Badge>
                   </CardAction>
                 </CardHeader>
                 <CardContent className="space-y-1 text-muted-foreground">
                   <p>
-                    Sitter: <span className="font-medium text-ink">{tc.sitterName}</span>
+                    Cuidador: <span className="font-medium text-ink">{tc.sitterName}</span>
                   </p>
                   <p>{tc.startDate} → {tc.endDate}</p>
                 </CardContent>
                 <CardFooter className="justify-between gap-3">
-                  <span className="font-display text-lg font-bold text-primary">${tc.totalAmount}</span>
+                  <span className="font-display text-lg font-bold text-primary">{formatCLP(tc.totalAmount)}</span>
                   <Button
                     size="sm"
                     onClick={() => { setSelectedTakeCare(tc); setIsPaymentModalOpen(true); }}
                   >
-                    Approve &amp; Pay
+                    Aprobar y pagar
                   </Button>
                 </CardFooter>
               </Card>
@@ -228,7 +231,7 @@ export default function Home() {
           setEditingPet(null);
           setModalError(null);
         }}
-        title={editingPet ? 'Edit Pet' : 'Add New Pet'}
+        title={editingPet ? 'Editar mascota' : 'Agregar mascota'}
         error={modalError}
       >
         <PetForm
@@ -248,11 +251,11 @@ export default function Home() {
           setIsDeleteModalOpen(false);
           setDeletingId(null);
         }}
-        title="Confirm Delete"
+        title="Confirmar eliminación"
       >
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Are you sure you want to delete this pet? This action cannot be undone.
+            ¿Seguro que quieres eliminar esta mascota? Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-2">
             <Button
@@ -262,10 +265,10 @@ export default function Home() {
                 setDeletingId(null);
               }}
             >
-              Cancel
+              Cancelar
             </Button>
             <Button variant="destructive" onClick={confirmDelete}>
-              Delete
+              Eliminar
             </Button>
           </div>
         </div>
@@ -277,7 +280,7 @@ export default function Home() {
           setIsTakeCareModalOpen(false);
           setSelectedPetForCare(null);
         }}
-        title="Find a Sitter"
+        title="Buscar cuidador"
       >
         {selectedPetForCare && (
           <TakeCareForm
@@ -298,7 +301,7 @@ export default function Home() {
           setIsPaymentModalOpen(false);
           setSelectedTakeCare(null);
         }}
-        title="Payment Summary"
+        title="Resumen del pago"
       >
         {selectedTakeCare && user && (
           <PaymentModal

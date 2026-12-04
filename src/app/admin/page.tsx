@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminPayouts from '@/components/admin/AdminPayouts';
+import { formatCLP } from '@/lib/sitters';
 import AdminRefunds from '@/components/admin/AdminRefunds';
 import AdminReviews from '@/components/admin/AdminReviews';
 import AdminSitterVerifications from '@/components/admin/AdminSitterVerifications';
@@ -37,16 +38,16 @@ import { cn } from '@/lib/utils';
 type Tab = 'users' | 'pets' | 'sittings' | 'payments' | 'bank-accounts' | 'payouts' | 'refunds' | 'sitters' | 'reviews' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'users', label: 'Users' },
-  { id: 'pets', label: 'Pets' },
-  { id: 'sittings', label: 'Sittings' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'bank-accounts', label: 'Bank Accounts' },
-  { id: 'payouts', label: 'Payouts' },
+  { id: 'users', label: 'Usuarios' },
+  { id: 'pets', label: 'Mascotas' },
+  { id: 'sittings', label: 'Cuidados' },
+  { id: 'payments', label: 'Pagos' },
+  { id: 'bank-accounts', label: 'Cuentas bancarias' },
+  { id: 'payouts', label: 'Pagos a cuidadores' },
   { id: 'refunds', label: 'Reembolsos' },
   { id: 'sitters', label: 'Cuidadores' },
   { id: 'reviews', label: 'Reseñas' },
-  { id: 'settings', label: 'Email Settings' },
+  { id: 'settings', label: 'Correo' },
 ];
 
 const EMPTY_SMTP_FORM = {
@@ -66,6 +67,26 @@ const TAKE_CARE_STATUSES = ['LOOKING_FOR_SITTER', 'ON_SITTER', 'COMPLETED', 'PAI
 const PAYMENT_STATUSES = ['PENDING', 'COMPLETED', 'FAILED'];
 const PET_STATUSES = ['ACTIVE', 'INACTIVE'];
 
+// Display-only labels; the values sent to the API stay as the enum names above
+const STATUS_LABELS: Record<string, string> = {
+  LOOKING_FOR_SITTER: 'Buscando cuidador',
+  WAITING_APPROVAL: 'Esperando aprobación',
+  ON_SITTER: 'En cuidado',
+  ACTIVE: 'Activo',
+  INACTIVE: 'Inactivo',
+  UPCOMING: 'Próximo',
+  PENDING: 'Pendiente',
+  COMPLETED: 'Completado',
+  PAID: 'Pagado',
+  FAILED: 'Fallido',
+  CANCELLED: 'Cancelado',
+};
+const statusLabel = (value: string) => STATUS_LABELS[value] ?? value;
+
+const ROLE_LABELS: Record<string, string> = { OWNER: 'Dueño', SITTER: 'Cuidador', ADMIN: 'Admin' };
+
+const ACCOUNT_TYPE_LABELS: Record<string, string> = { checking_account: 'Cuenta corriente', sight_account: 'Cuenta vista' };
+
 const selectCls =
   'min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground outline-none transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40';
 const selectSmCls =
@@ -78,7 +99,7 @@ function StatusBadge({ value }: { value?: string }) {
       : value === 'FAILED' || value === 'CANCELLED' || value === 'INACTIVE'
         ? 'destructive'
         : 'secondary';
-  return <Badge variant={variant}>{value ?? '—'}</Badge>;
+  return <Badge variant={variant}>{value ? statusLabel(value) : '—'}</Badge>;
 }
 
 function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
@@ -87,17 +108,17 @@ function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
     return (
       <Button variant="ghost" size="xs" onClick={() => setArming(true)} className="text-red-600 hover:bg-red-50 hover:text-red-800">
         <Trash2Icon />
-        Delete
+        Eliminar
       </Button>
     );
   }
   return (
     <span className="inline-flex gap-1.5">
       <Button variant="destructive" size="xs" onClick={onConfirm}>
-        Confirm
+        Confirmar
       </Button>
       <Button variant="ghost" size="xs" onClick={() => setArming(false)}>
-        Cancel
+        Cancelar
       </Button>
     </span>
   );
@@ -181,7 +202,7 @@ export default function AdminDashboardPage() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load data');
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar los datos');
     } finally {
       setLoading(false);
     }
@@ -201,7 +222,7 @@ export default function AdminDashboardPage() {
       setNotice(successMessage);
       await load(tab);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Operation failed');
+      setError(err instanceof Error ? err.message : 'La operación falló');
     }
   };
 
@@ -232,15 +253,15 @@ export default function AdminDashboardPage() {
           username, email, firstName, lastName, phone, address,
           ...(password ? { password } : {}),
         });
-        setNotice(`User ${userForm.username} updated`);
+        setNotice(`Usuario ${userForm.username} actualizado`);
       } else {
         await adminApi.createUser(userForm as AdminCreateUserRequest);
-        setNotice(`User ${userForm.username} created`);
+        setNotice(`Usuario ${userForm.username} creado`);
       }
       setShowUserForm(false);
       await load('users');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save user');
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el usuario');
     } finally {
       setSavingUser(false);
     }
@@ -254,9 +275,9 @@ export default function AdminDashboardPage() {
       const saved = await smtpSettingsApi.save(smtpForm);
       setSmtpSettings(saved);
       setSmtpForm((f) => ({ ...f, password: '' }));
-      setNotice('Email settings saved');
+      setNotice('Configuración de correo guardada');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save email settings');
+      setError(err instanceof Error ? err.message : 'No se pudo guardar la configuración de correo');
     } finally {
       setSavingSmtp(false);
     }
@@ -270,7 +291,7 @@ export default function AdminDashboardPage() {
       const res = await smtpSettingsApi.sendTest(testEmailAddress);
       setNotice(res.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send test email');
+      setError(err instanceof Error ? err.message : 'No se pudo enviar el correo de prueba');
     } finally {
       setSendingTest(false);
     }
@@ -290,15 +311,15 @@ export default function AdminDashboardPage() {
   return (
     <AppShell
       title="Dos Colas Admin"
-      subtitle={<>Signed in as {user?.username}</>}
+      subtitle={<>Sesión iniciada como {user?.username}</>}
       actions={
         <Button variant="outline" onClick={() => void load(tab)}>
           <RefreshCwIcon className={cn(loading && 'animate-spin')} />
-          Refresh
+          Actualizar
         </Button>
       }
       above={
-        <nav aria-label="Admin sections" className="flex flex-wrap gap-1.5">
+        <nav aria-label="Secciones de administración" className="flex flex-wrap gap-1.5">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -331,26 +352,26 @@ export default function AdminDashboardPage() {
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
-          <Spinner className="size-5 text-primary" /> Loading…
+          <Spinner className="size-5 text-primary" /> Cargando…
         </div>
       ) : (
         <Card className="gap-0 py-0">
           {tab === 'users' && (
             <div>
               <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
-                <p className="text-sm text-muted-foreground">{users.length} users</p>
+                <p className="text-sm text-muted-foreground">{users.length} usuarios</p>
                 <Button size="sm" onClick={openCreateUser}>
                   <PlusIcon />
-                  New user
+                  Nuevo usuario
                 </Button>
               </div>
 
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>ID</TableHead><TableHead>Username</TableHead><TableHead>Email</TableHead>
-                    <TableHead>Name</TableHead><TableHead>Roles</TableHead><TableHead>Enabled</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>ID</TableHead><TableHead>Nombre de usuario</TableHead><TableHead>Correo</TableHead>
+                    <TableHead>Nombre</TableHead><TableHead>Roles</TableHead><TableHead>Activo</TableHead>
+                    <TableHead>Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -362,7 +383,7 @@ export default function AdminDashboardPage() {
                       <TableCell>{[u.firstName, u.lastName].filter(Boolean).join(' ') || '—'}</TableCell>
                       <TableCell>
                         <span className="flex flex-wrap gap-1">
-                          {u.roles?.map((r) => <Badge key={r} variant="default">{r}</Badge>)}
+                          {u.roles?.map((r) => <Badge key={r} variant="default">{ROLE_LABELS[r] ?? r}</Badge>)}
                         </span>
                       </TableCell>
                       <TableCell><StatusBadge value={u.enabled ? 'ACTIVE' : 'INACTIVE'} /></TableCell>
@@ -370,10 +391,10 @@ export default function AdminDashboardPage() {
                         <span className="inline-flex items-center gap-1.5">
                           <Button variant="ghost" size="xs" onClick={() => openEditUser(u)}>
                             <PencilIcon />
-                            Edit
+                            Editar
                           </Button>
                           {u.id !== user?.id && (
-                            <DeleteButton onConfirm={() => void act(() => adminApi.deleteUser(u.id), `User ${u.username} deleted`)} />
+                            <DeleteButton onConfirm={() => void act(() => adminApi.deleteUser(u.id), `Usuario ${u.username} eliminado`)} />
                           )}
                         </span>
                       </TableCell>
@@ -388,9 +409,9 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Type</TableHead>
-                  <TableHead>Breed</TableHead><TableHead>Age</TableHead><TableHead>Owner ID</TableHead>
-                  <TableHead>Status</TableHead><TableHead>Actions</TableHead>
+                  <TableHead>ID</TableHead><TableHead>Nombre</TableHead><TableHead>Tipo</TableHead>
+                  <TableHead>Raza</TableHead><TableHead>Edad</TableHead><TableHead>ID del dueño</TableHead>
+                  <TableHead>Estado</TableHead><TableHead>Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -404,16 +425,16 @@ export default function AdminDashboardPage() {
                     <TableCell>{p.ownerId ?? '—'}</TableCell>
                     <TableCell>
                       <select
-                        aria-label={`Status of ${p.name}`}
+                        aria-label={`Estado de ${p.name}`}
                         className={selectSmCls}
                         value={p.status ?? p.petStatus ?? 'ACTIVE'}
-                        onChange={(e) => p.id && void act(() => adminApi.updatePetStatus(p.id!, e.target.value), `Pet ${p.name} → ${e.target.value}`)}
+                        onChange={(e) => p.id && void act(() => adminApi.updatePetStatus(p.id!, e.target.value), `Mascota ${p.name} → ${statusLabel(e.target.value)}`)}
                       >
-                        {PET_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                        {PET_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
                       </select>
                     </TableCell>
                     <TableCell>
-                      {p.id && <DeleteButton onConfirm={() => void act(() => adminApi.deletePet(p.id!), `Pet ${p.name} deleted`)} />}
+                      {p.id && <DeleteButton onConfirm={() => void act(() => adminApi.deletePet(p.id!), `Mascota ${p.name} eliminada`)} />}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -425,9 +446,9 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID</TableHead><TableHead>Pet</TableHead><TableHead>Sitter</TableHead>
-                  <TableHead>Dates</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead>
-                  <TableHead>Set status</TableHead><TableHead>Actions</TableHead>
+                  <TableHead>ID</TableHead><TableHead>Mascota</TableHead><TableHead>Cuidador</TableHead>
+                  <TableHead>Fechas</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead>
+                  <TableHead>Cambiar estado</TableHead><TableHead>Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -437,21 +458,21 @@ export default function AdminDashboardPage() {
                     <TableCell className="font-semibold text-ink">{s.petName}</TableCell>
                     <TableCell>{s.sitterName || '—'}</TableCell>
                     <TableCell>{s.startDate} → {s.endDate ?? '?'}</TableCell>
-                    <TableCell className="tabular-nums">${s.totalAmount ?? '—'}</TableCell>
+                    <TableCell className="tabular-nums">{s.totalAmount != null ? formatCLP(s.totalAmount) : '—'}</TableCell>
                     <TableCell><StatusBadge value={s.status} /></TableCell>
                     <TableCell>
                       <select
-                        aria-label={`Set status of sitting ${s.id}`}
+                        aria-label={`Cambiar estado del cuidado ${s.id}`}
                         className={selectSmCls}
                         value=""
-                        onChange={(e) => e.target.value && void act(() => adminApi.updateTakeCareStatus(s.id, e.target.value), `Sitting #${s.id} → ${e.target.value}`)}
+                        onChange={(e) => e.target.value && void act(() => adminApi.updateTakeCareStatus(s.id, e.target.value), `Cuidado #${s.id} → ${statusLabel(e.target.value)}`)}
                       >
-                        <option value="" disabled>Change…</option>
-                        {TAKE_CARE_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                        <option value="" disabled>Cambiar…</option>
+                        {TAKE_CARE_STATUSES.map((st) => <option key={st} value={st}>{statusLabel(st)}</option>)}
                       </select>
                     </TableCell>
                     <TableCell>
-                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteTakeCare(s.id), `Sitting #${s.id} deleted`)} />
+                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteTakeCare(s.id), `Cuidado #${s.id} eliminado`)} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -463,9 +484,9 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>ID</TableHead><TableHead>Reference</TableHead>
-                  <TableHead>Payer</TableHead><TableHead>Pet</TableHead><TableHead>Total</TableHead>
-                  <TableHead>Status</TableHead><TableHead>Set status</TableHead>
+                  <TableHead>ID</TableHead><TableHead>Referencia</TableHead>
+                  <TableHead>Pagador</TableHead><TableHead>Mascota</TableHead><TableHead>Total</TableHead>
+                  <TableHead>Estado</TableHead><TableHead>Cambiar estado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -475,17 +496,19 @@ export default function AdminDashboardPage() {
                     <TableCell className="font-mono text-xs">{p.externalReference}</TableCell>
                     <TableCell>{p.userName?.trim() || p.userId}</TableCell>
                     <TableCell>{p.petName ?? '—'}</TableCell>
-                    <TableCell className="tabular-nums">${p.totalAmount ?? p.amount} {p.currency ?? ''}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {(p.currency ?? 'CLP') === 'CLP' ? formatCLP(Number(p.totalAmount ?? p.amount)) : `${p.totalAmount ?? p.amount} ${p.currency}`}
+                    </TableCell>
                     <TableCell><StatusBadge value={p.status} /></TableCell>
                     <TableCell>
                       <select
-                        aria-label={`Set status of payment ${p.id}`}
+                        aria-label={`Cambiar estado del pago ${p.id}`}
                         className={selectSmCls}
                         value=""
-                        onChange={(e) => e.target.value && void act(() => adminApi.updatePaymentStatus(p.id, e.target.value), `Payment #${p.id} → ${e.target.value}`)}
+                        onChange={(e) => e.target.value && void act(() => adminApi.updatePaymentStatus(p.id, e.target.value), `Pago #${p.id} → ${statusLabel(e.target.value)}`)}
                       >
-                        <option value="" disabled>Change…</option>
-                        {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                        <option value="" disabled>Cambiar…</option>
+                        {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{statusLabel(st)}</option>)}
                       </select>
                     </TableCell>
                   </TableRow>
@@ -498,9 +521,9 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Sitter</TableHead><TableHead>Bank</TableHead>
-                  <TableHead>Type</TableHead><TableHead>Account</TableHead>
-                  <TableHead>RUT</TableHead><TableHead>Holder</TableHead><TableHead></TableHead>
+                  <TableHead>Cuidador</TableHead><TableHead>Banco</TableHead>
+                  <TableHead>Tipo</TableHead><TableHead>Cuenta</TableHead>
+                  <TableHead>RUT</TableHead><TableHead>Titular</TableHead><TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -508,12 +531,12 @@ export default function AdminDashboardPage() {
                   <TableRow key={b.id}>
                     <TableCell className="font-semibold text-ink">{b.username}</TableCell>
                     <TableCell>{b.bankName ?? b.bankCode}</TableCell>
-                    <TableCell>{b.accountType}</TableCell>
+                    <TableCell>{ACCOUNT_TYPE_LABELS[b.accountType] ?? b.accountType}</TableCell>
                     <TableCell className="font-mono text-xs">{b.accountNumberMasked}</TableCell>
                     <TableCell>{b.rut}</TableCell>
                     <TableCell>{b.holderName}</TableCell>
                     <TableCell>
-                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteBankAccount(b.id), `Bank account for ${b.username} deleted`)} />
+                      <DeleteButton onConfirm={() => void act(() => adminApi.deleteBankAccount(b.id), `Cuenta bancaria de ${b.username} eliminada`)} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -532,79 +555,79 @@ export default function AdminDashboardPage() {
           {tab === 'settings' && (
             <div className="max-w-2xl space-y-8 p-6">
               <div>
-                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Outgoing email (SMTP)</h2>
+                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Correo saliente (SMTP)</h2>
                 <p className="mb-5 text-sm text-muted-foreground">
-                  Used for account verification and password reset emails. Defaults are pre-filled for{' '}
+                  Se usa para los correos de verificación de cuenta y de restablecimiento de contraseña. Los valores por defecto vienen listos para{' '}
                   <a href="https://maileroo.com" target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
                     Maileroo
                   </a>{' '}
-                  — get your username/password from the Maileroo dashboard. If disabled or unset, emails are
-                  only logged on the server (fine for local dev, not for production).
+                  — saca tu usuario y contraseña del panel de Maileroo. Si está desactivado o sin configurar, los correos
+                  solo se registran en el servidor (sirve para desarrollo local, no para producción).
                 </p>
 
                 <form onSubmit={submitSmtpForm} className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Provider">
-                    <Input placeholder="Provider (e.g. maileroo)" value={smtpForm.provider}
+                  <Field label="Proveedor">
+                    <Input placeholder="Proveedor (ej. maileroo)" value={smtpForm.provider}
                       onChange={(e) => setSmtpForm({ ...smtpForm, provider: e.target.value })} />
                   </Field>
                   <Label className="min-h-11 self-end text-gray-700">
                     <Checkbox checked={smtpForm.enabled}
                       onCheckedChange={(checked) => setSmtpForm({ ...smtpForm, enabled: checked })} />
-                    Enabled (send real email instead of logging)
+                    Activo (envía correos reales en vez de solo registrarlos)
                   </Label>
 
                   <Field label="Host">
                     <Input placeholder="Host" required value={smtpForm.host}
                       onChange={(e) => setSmtpForm({ ...smtpForm, host: e.target.value })} />
                   </Field>
-                  <Field label="Port">
-                    <Input type="number" placeholder="Port" required value={smtpForm.port}
+                  <Field label="Puerto">
+                    <Input type="number" placeholder="Puerto" required value={smtpForm.port}
                       onChange={(e) => setSmtpForm({ ...smtpForm, port: Number(e.target.value) })} />
                   </Field>
 
-                  <Field label="Username">
-                    <Input placeholder="Username" value={smtpForm.username}
+                  <Field label="Nombre de usuario">
+                    <Input placeholder="Nombre de usuario" value={smtpForm.username}
                       onChange={(e) => setSmtpForm({ ...smtpForm, username: e.target.value })} />
                   </Field>
-                  <Field label="Password">
+                  <Field label="Contraseña">
                     <Input type="password"
-                      placeholder={smtpSettings?.passwordSet ? 'Password (leave blank to keep current)' : 'Password'}
+                      placeholder={smtpSettings?.passwordSet ? 'Contraseña (déjala vacía para mantener la actual)' : 'Contraseña'}
                       value={smtpForm.password}
                       onChange={(e) => setSmtpForm({ ...smtpForm, password: e.target.value })} />
                   </Field>
 
-                  <Field label="From address">
-                    <Input type="email" placeholder="From address" required value={smtpForm.fromAddress}
+                  <Field label="Correo remitente">
+                    <Input type="email" placeholder="Correo remitente" required value={smtpForm.fromAddress}
                       onChange={(e) => setSmtpForm({ ...smtpForm, fromAddress: e.target.value })} />
                   </Field>
-                  <Field label="From name">
-                    <Input placeholder="From name" value={smtpForm.fromName}
+                  <Field label="Nombre remitente">
+                    <Input placeholder="Nombre remitente" value={smtpForm.fromName}
                       onChange={(e) => setSmtpForm({ ...smtpForm, fromName: e.target.value })} />
                   </Field>
 
                   <Label className="text-gray-700 sm:col-span-2">
                     <Checkbox checked={smtpForm.startTls}
                       onCheckedChange={(checked) => setSmtpForm({ ...smtpForm, startTls: checked })} />
-                    Use STARTTLS (Maileroo: on for port 587, off for port 465)
+                    Usar STARTTLS (Maileroo: activado para el puerto 587, desactivado para el 465)
                   </Label>
 
                   <div className="sm:col-span-2">
                     <Button type="submit" disabled={savingSmtp}>
                       {savingSmtp && <Spinner />}
-                      {savingSmtp ? 'Saving…' : 'Save settings'}
+                      {savingSmtp ? 'Guardando…' : 'Guardar configuración'}
                     </Button>
                   </div>
                 </form>
               </div>
 
               <div className="border-t border-line pt-6">
-                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Send a test email</h2>
+                <h2 className="mb-1 font-display text-xl font-semibold text-ink">Enviar un correo de prueba</h2>
                 <p className="mb-3 text-sm text-muted-foreground">
-                  Sends through whatever is currently saved above — save first if you just changed something.
+                  Se envía con lo que esté guardado arriba; guarda primero si acabas de cambiar algo.
                 </p>
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <Input type="email" placeholder="you@example.com" value={testEmailAddress}
-                    aria-label="Test email address"
+                  <Input type="email" placeholder="tu@ejemplo.cl" value={testEmailAddress}
+                    aria-label="Correo para la prueba"
                     onChange={(e) => setTestEmailAddress(e.target.value)} />
                   <Button
                     variant="outline"
@@ -612,7 +635,7 @@ export default function AdminDashboardPage() {
                     disabled={sendingTest || !testEmailAddress}
                   >
                     {sendingTest ? <Spinner /> : <SendIcon />}
-                    {sendingTest ? 'Sending…' : 'Send test email'}
+                    {sendingTest ? 'Enviando…' : 'Enviar correo de prueba'}
                   </Button>
                 </div>
               </div>
@@ -620,7 +643,7 @@ export default function AdminDashboardPage() {
           )}
 
           {isEmpty && (
-            <p className="p-10 text-center text-sm text-muted-foreground">No records.</p>
+            <p className="p-10 text-center text-sm text-muted-foreground">No hay registros.</p>
           )}
         </Card>
       )}
@@ -628,57 +651,57 @@ export default function AdminDashboardPage() {
       <Modal
         isOpen={showUserForm}
         onClose={() => setShowUserForm(false)}
-        title={editingUser ? 'Update user' : 'New user'}
+        title={editingUser ? 'Editar usuario' : 'Nuevo usuario'}
         error={error}
         className="sm:max-w-xl"
       >
         <form onSubmit={submitUserForm} className="grid gap-4 sm:grid-cols-2">
-          <Field label="Username">
-            <Input placeholder="Username" required minLength={3} value={userForm.username}
+          <Field label="Nombre de usuario">
+            <Input placeholder="Nombre de usuario" required minLength={3} value={userForm.username}
               onChange={(e) => setUserForm({ ...userForm, username: e.target.value })} />
           </Field>
-          <Field label="Email">
-            <Input type="email" placeholder="Email" required value={userForm.email}
+          <Field label="Correo">
+            <Input type="email" placeholder="Correo" required value={userForm.email}
               onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} />
           </Field>
-          <Field label="Password">
+          <Field label="Contraseña">
             <Input type="password" required={!editingUser} minLength={6}
-              placeholder={editingUser ? 'New password (optional)' : 'Password'} value={userForm.password}
+              placeholder={editingUser ? 'Nueva contraseña (opcional)' : 'Contraseña'} value={userForm.password}
               onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} />
           </Field>
           {!editingUser && (
-            <Field label="Role">
+            <Field label="Rol">
               <select className={selectCls} value={userForm.role}
                 onChange={(e) => setUserForm({ ...userForm, role: e.target.value as typeof userForm.role })}>
-                <option value="OWNER">OWNER</option>
-                <option value="SITTER">SITTER</option>
-                <option value="ADMIN">ADMIN</option>
+                <option value="OWNER">{ROLE_LABELS.OWNER}</option>
+                <option value="SITTER">{ROLE_LABELS.SITTER}</option>
+                <option value="ADMIN">{ROLE_LABELS.ADMIN}</option>
               </select>
             </Field>
           )}
-          <Field label="First name">
-            <Input placeholder="First name" value={userForm.firstName}
+          <Field label="Nombre">
+            <Input placeholder="Nombre" value={userForm.firstName}
               onChange={(e) => setUserForm({ ...userForm, firstName: e.target.value })} />
           </Field>
-          <Field label="Last name">
-            <Input placeholder="Last name" value={userForm.lastName}
+          <Field label="Apellido">
+            <Input placeholder="Apellido" value={userForm.lastName}
               onChange={(e) => setUserForm({ ...userForm, lastName: e.target.value })} />
           </Field>
-          <Field label="Phone">
-            <Input placeholder="Phone" value={userForm.phone}
+          <Field label="Teléfono">
+            <Input placeholder="Teléfono" value={userForm.phone}
               onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} />
           </Field>
-          <Field label="Address">
-            <Input placeholder="Address" value={userForm.address}
+          <Field label="Dirección">
+            <Input placeholder="Dirección" value={userForm.address}
               onChange={(e) => setUserForm({ ...userForm, address: e.target.value })} />
           </Field>
           <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={() => setShowUserForm(false)}>
-              Cancel
+              Cancelar
             </Button>
             <Button type="submit" disabled={savingUser}>
               {savingUser && <Spinner />}
-              {savingUser ? 'Saving…' : editingUser ? 'Update user' : 'Create user'}
+              {savingUser ? 'Guardando…' : editingUser ? 'Guardar usuario' : 'Crear usuario'}
             </Button>
           </div>
         </form>

@@ -38,7 +38,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="pet-name">Name</Label>
+        <Label htmlFor="pet-name">Nombre</Label>
         <Input
           id="pet-name"
           type="text"
@@ -49,7 +49,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="pet-type">Type</Label>
+        <Label htmlFor="pet-type">Especie</Label>
         <Input
           id="pet-type"
           type="text"
@@ -60,7 +60,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="pet-breed">Breed</Label>
+        <Label htmlFor="pet-breed">Raza</Label>
         <Input
           id="pet-breed"
           type="text"
@@ -72,7 +72,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label htmlFor="pet-age">Age (years)</Label>
+          <Label htmlFor="pet-age">Edad (años)</Label>
           <Input
             id="pet-age"
             type="number"
@@ -84,7 +84,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="pet-weight">Weight (kg)</Label>
+          <Label htmlFor="pet-weight">Peso (kg)</Label>
           <Input
             id="pet-weight"
             type="number"
@@ -98,7 +98,7 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="pet-status">Status</Label>
+        <Label htmlFor="pet-status">Estado</Label>
         <select
           id="pet-status"
           value={formData.petStatus}
@@ -106,14 +106,14 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
           className={`${fieldClass} min-h-11`}
           required
         >
-          <option value="">Select status</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
+          <option value="">Elige un estado</option>
+          <option value="ACTIVE">Activo</option>
+          <option value="INACTIVE">Inactivo</option>
         </select>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="pet-notes">Notes</Label>
+        <Label htmlFor="pet-notes">Notas</Label>
         <textarea
           id="pet-notes"
           value={formData.notes}
@@ -125,9 +125,9 @@ export default function PetForm({ pet, ownerId, onSubmit, onCancel }: PetFormPro
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          Cancelar
         </Button>
-        <Button type="submit">{pet ? 'Update' : 'Create'}</Button>
+        <Button type="submit">{pet ? 'Guardar' : 'Crear'}</Button>
       </div>
     </form>
   );

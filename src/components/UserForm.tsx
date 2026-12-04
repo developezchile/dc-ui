@@ -40,7 +40,7 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="user-name">Name</Label>
+        <Label htmlFor="user-name">Nombre</Label>
         <Input
           id="user-name"
           type="text"
@@ -51,7 +51,7 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="user-email">Email</Label>
+        <Label htmlFor="user-email">Correo</Label>
         <Input
           id="user-email"
           type="email"
@@ -62,7 +62,7 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="user-phone">Phone</Label>
+        <Label htmlFor="user-phone">Teléfono</Label>
         <Input
           id="user-phone"
           type="tel"
@@ -73,7 +73,7 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="user-address">Address</Label>
+        <Label htmlFor="user-address">Dirección</Label>
         <Input
           id="user-address"
           type="text"
@@ -85,9 +85,9 @@ export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          Cancelar
         </Button>
-        <Button type="submit">{user ? 'Update' : 'Create'}</Button>
+        <Button type="submit">{user ? 'Guardar' : 'Crear'}</Button>
       </div>
     </form>
   );

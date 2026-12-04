@@ -29,13 +29,13 @@ export default function AdminLoginPage() {
       const auth = await authApi.login(formData);
       if (!auth.roles?.includes('ADMIN')) {
         logout();
-        setError('This account does not have administrator access.');
+        setError('Esta cuenta no tiene acceso de administrador.');
         return;
       }
       login(auth);
       router.push('/admin');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión');
     } finally {
       setLoading(false);
     }
@@ -49,7 +49,7 @@ export default function AdminLoginPage() {
             <ShieldCheck className="size-6 text-brand-700" />
           </span>
           <CardTitle className="text-2xl">Dos Colas Admin</CardTitle>
-          <CardDescription>Restricted area — administrator sign in</CardDescription>
+          <CardDescription>Área restringida: inicio de sesión de administrador</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -60,7 +60,7 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormField
-              label="Email"
+              label="Correo"
               name="email"
               type="email"
               value={formData.email}
@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
               required
             />
             <FormField
-              label="Password"
+              label="Contraseña"
               name="password"
               type="password"
               value={formData.password}
@@ -81,14 +81,14 @@ export default function AdminLoginPage() {
             />
             <Button type="submit" disabled={loading} className="w-full">
               {loading && <Spinner />}
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Iniciando sesión…' : 'Iniciar sesión'}
             </Button>
           </form>
         </CardContent>
       </Card>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Not an administrator?{' '}
-        <Link href="/login" className="font-semibold text-primary hover:underline">Go to the regular sign in</Link>
+        ¿No eres administrador?{' '}
+        <Link href="/login" className="font-semibold text-primary hover:underline">Ir al inicio de sesión normal</Link>
       </p>
     </AuthFrame>
   );

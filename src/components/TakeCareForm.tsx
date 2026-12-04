@@ -40,12 +40,12 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Looking for a sitter for <span className="font-semibold text-ink">{petName}</span>
+        Buscando cuidador para <span className="font-semibold text-ink">{petName}</span>
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="care-start">Start Date</Label>
+          <Label htmlFor="care-start">Fecha de inicio</Label>
           <Input
             id="care-start"
             type="date"
@@ -56,7 +56,7 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="care-end">End Date</Label>
+          <Label htmlFor="care-end">Fecha de término</Label>
           <Input
             id="care-end"
             type="date"
@@ -68,7 +68,7 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="care-rate">Daily Rate ($)</Label>
+        <Label htmlFor="care-rate">Tarifa diaria ($)</Label>
         <Input
           id="care-rate"
           type="number"
@@ -77,27 +77,27 @@ export default function TakeCareForm({ petId, petName, onSubmit, onCancel }: Tak
           step="0.01"
           value={formData.dailyRate}
           onChange={(e) => setFormData({ ...formData, dailyRate: e.target.value })}
-          placeholder="25.00"
+          placeholder="25000"
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="care-notes">Notes (optional)</Label>
+        <Label htmlFor="care-notes">Notas (opcional)</Label>
         <textarea
           id="care-notes"
           value={formData.notes}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
           rows={3}
           className={textareaClass}
-          placeholder="Special instructions or requirements..."
+          placeholder="Instrucciones o requisitos especiales…"
         />
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          Cancelar
         </Button>
-        <Button type="submit">Find Sitter</Button>
+        <Button type="submit">Buscar cuidador</Button>
       </div>
     </form>
   );

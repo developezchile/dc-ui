@@ -39,7 +39,7 @@ export default function LoginPage() {
       const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
       router.push(safeNext ?? (auth.roles.includes('SITTER') ? '/dashboard' : '/home'));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Login failed';
+      const msg = err instanceof Error ? err.message : 'No pudimos iniciar sesión';
       setError(msg);
       setNeedsVerification(msg.toLowerCase().includes('verificar'));
     } finally {
@@ -52,7 +52,7 @@ export default function LoginPage() {
     try {
       await authApi.resendVerification(formData.email);
       const notyf = new Notyf({ duration: 4000, position: { x: 'center', y: 'center' } });
-      notyf.success('If that account needs verifying, we sent a new link.');
+      notyf.success('Si esa cuenta necesita verificarse, te enviamos un enlace nuevo.');
     } catch {
       // Silent — resend is best-effort and the backend response is enumeration-safe either way.
     } finally {
@@ -65,7 +65,7 @@ export default function LoginPage() {
       <Card className="w-full rounded-panel shadow-xl shadow-ink/5">
         <CardHeader>
           <CardTitle className="text-2xl">Dos Colas</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
+          <CardDescription>Inicia sesión en tu cuenta</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -80,7 +80,7 @@ export default function LoginPage() {
                     disabled={resending}
                     className="mt-1 h-auto min-h-0 px-0 text-red-800"
                   >
-                    {resending ? 'Sending...' : 'Resend verification email'}
+                    {resending ? 'Enviando...' : 'Reenviar correo de verificación'}
                   </Button>
                 )}
               </AlertDescription>
@@ -89,23 +89,23 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Correo</Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="you@example.com"
+                placeholder="tu@correo.cl"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Contraseña</Label>
                 <Link href="/forgot-password" className="text-xs font-semibold text-primary hover:underline">
-                  Forgot password?
+                  ¿Olvidaste tu contraseña?
                 </Link>
               </div>
               <div className="relative">
@@ -124,7 +124,7 @@ export default function LoginPage() {
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   className="absolute top-1/2 right-1 -translate-y-1/2"
                 >
                   {showPassword ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
@@ -136,18 +136,18 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Spinner />
-                  Signing in...
+                  Iniciando sesión...
                 </>
               ) : (
-                'Sign in'
+                'Iniciar sesión'
               )}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{' '}
+            ¿No tienes cuenta?{' '}
             <Link href="/register" className="font-semibold text-primary hover:underline">
-              Sign up
+              Crear cuenta
             </Link>
           </p>
         </CardContent>
