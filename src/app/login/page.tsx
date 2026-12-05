@@ -37,7 +37,8 @@ export default function LoginPage() {
       // Back to where the sign-in was asked for (a sitter's page, a booking), only within this site.
       const next = new URLSearchParams(window.location.search).get('next');
       const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
-      router.push(safeNext ?? (auth.roles.includes('SITTER') ? '/dashboard' : '/home'));
+      const landing = auth.roles.includes('ADMIN') ? '/admin' : auth.roles.includes('SITTER') ? '/dashboard' : '/home';
+      router.push(safeNext ?? landing);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'No pudimos iniciar sesión';
       setError(msg);
