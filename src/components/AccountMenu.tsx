@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronDownIcon, LogOutIcon } from "lucide-react";
+import { ChevronDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +17,7 @@ import { signInPathFor } from "@/lib/nav";
 
 const ROLE_LABELS: Record<string, string> = { OWNER: "Dueño", SITTER: "Cuidador", ADMIN: "Admin" };
 
-/** The account's menu in the top bar: who is signed in, their roles and the way out. */
+/** The account's menu in the top bar: who is signed in, their roles, Mi cuenta and the way out. */
 export default function AccountMenu({ user }: { user: AuthUser }) {
   const { logout } = useAuth();
   const router = useRouter();
@@ -57,6 +57,11 @@ export default function AccountMenu({ user }: { user: AuthUser }) {
             </span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/cuenta")}>
+          <KeyRoundIcon />
+          Mi cuenta y contraseña
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={signOut}>
           <LogOutIcon />

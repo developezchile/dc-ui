@@ -102,6 +102,17 @@ export const authApi = {
     return body;
   },
 
+  async changePassword(token: string, currentPassword: string, newPassword: string): Promise<{ message: string }> {
+    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'No se pudo cambiar la contraseña');
+    return body;
+  },
+
   logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
