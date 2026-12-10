@@ -81,8 +81,9 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      const sitterOnly = user?.roles?.includes('SITTER') && !user?.roles?.includes('OWNER');
-      router.push(sitterOnly ? '/dashboard' : '/home');
+      const roles = user?.roles ?? [];
+      const sitterOnly = roles.includes('SITTER') && !roles.includes('OWNER');
+      router.push(roles.includes('ADMIN') ? '/admin' : sitterOnly ? '/dashboard' : '/home');
     }
   }, [authLoading, isAuthenticated, user, router]);
 

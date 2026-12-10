@@ -31,6 +31,18 @@ export interface AuthUser {
   roles: Role[];
 }
 
+/** True when there's no token, it can't be read, or its JWT `exp` has passed (30 s of leeway). */
+function isTokenExpired(token: string | null): boolean {
+  if (!token) return true;
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === 'number' && exp * 1000 < Date.now() + 30_000;
+  } catch {
+    return true;
+  }
+}
+
 export const authApi = {
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -123,8 +135,13 @@ export const authApi = {
     return localStorage.getItem('token');
   },
 
+  /** The signed-in user, or null when there's no session or its token has expired (which clears it). */
   getUser(): AuthUser | null {
     if (typeof window === 'undefined') return null;
+    if (isTokenExpired(localStorage.getItem('token'))) {
+      this.logout();
+      return null;
+    }
     const user = localStorage.getItem('user');
     return user && user !== 'undefined' ? JSON.parse(user) : null;
   },
@@ -136,7 +153,7 @@ export const authApi = {
   },
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return !isTokenExpired(this.getToken());
   },
 };
 
