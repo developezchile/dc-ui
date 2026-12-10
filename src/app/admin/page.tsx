@@ -15,7 +15,7 @@ import {
   Payout,
   SmtpSettings,
 } from '@/lib/api';
-import { PencilIcon, PlusIcon, RefreshCwIcon, RotateCcwIcon, SendIcon, Trash2Icon } from 'lucide-react';
+import { MailCheckIcon, PencilIcon, PlusIcon, RefreshCwIcon, RotateCcwIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import Modal from '@/components/Modal';
 import PageSkeleton from '@/components/PageSkeleton';
@@ -371,6 +371,7 @@ export default function AdminDashboardPage() {
                   <TableRow>
                     <TableHead>ID</TableHead><TableHead>Nombre de usuario</TableHead><TableHead>Correo</TableHead>
                     <TableHead>Nombre</TableHead><TableHead>Roles</TableHead><TableHead>Activo</TableHead>
+                    <TableHead>Correo verificado</TableHead>
                     <TableHead>Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -388,7 +389,22 @@ export default function AdminDashboardPage() {
                       </TableCell>
                       <TableCell><StatusBadge value={u.enabled ? 'ACTIVE' : 'INACTIVE'} /></TableCell>
                       <TableCell>
+                        {u.emailVerified
+                          ? <Badge variant="success">Verificado</Badge>
+                          : <Badge variant="warning">Pendiente</Badge>}
+                      </TableCell>
+                      <TableCell>
                         <span className="inline-flex items-center gap-1.5">
+                          {!u.emailVerified && (
+                            <Button
+                              variant="outline"
+                              size="xs"
+                              onClick={() => void act(() => adminApi.verifyUserEmail(u.id), `Correo de ${u.username} verificado: ya puede iniciar sesión`)}
+                            >
+                              <MailCheckIcon />
+                              Verificar
+                            </Button>
+                          )}
                           <Button variant="ghost" size="xs" onClick={() => openEditUser(u)}>
                             <PencilIcon />
                             Editar

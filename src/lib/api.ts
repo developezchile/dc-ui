@@ -714,6 +714,7 @@ export interface AdminUser {
   address?: string;
   roles: Role[];
   enabled: boolean;
+  emailVerified?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -767,6 +768,8 @@ export const adminApi = {
     adminFetch('/users', { method: 'POST', body: JSON.stringify(data) }).then(r => r.json()),
   updateUser: (id: number, data: AdminUpdateUserRequest): Promise<AdminUser> =>
     adminFetch(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }).then(r => r.json()),
+  verifyUserEmail: (id: number): Promise<AdminUser> =>
+    adminFetch(`/users/${id}/verify-email`, { method: 'POST' }).then(r => r.json()),
   deleteUser: (id: number): Promise<void> =>
     adminFetch(`/users/${id}`, { method: 'DELETE' }).then(() => undefined),
 
